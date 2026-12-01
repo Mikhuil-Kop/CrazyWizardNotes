@@ -7,7 +7,7 @@ using UNet.Core.Realization;
 
 namespace CrazyWizardNotes.UI.Realization
 {
-    public class ActiveLogger : DebugLogger, IActiveLogger, IHandlesUpdate
+    public class ActiveLogger : StaticDebugLogger, IActiveLogger, IHandlesUpdate
     {
         private TextMeshProUGUI UIText { get; }
         private LinkedList<Log> Logs { get; }

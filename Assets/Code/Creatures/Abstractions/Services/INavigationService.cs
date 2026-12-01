@@ -12,6 +12,4 @@ namespace CrazyWizardNotes.Creatures.Abstractions
     {
 
     }
-
-   
 }

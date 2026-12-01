@@ -3,6 +3,7 @@ using System;
 using UNet.Animations.Abstractions;
 using UNet.Core.Abstractions;
 using UNet.Physics.Abstractions;
+using UNet.Sound.Abstractions;
 
 namespace CrazyWizardNotes.Creatures.Realization
 {
@@ -10,6 +11,11 @@ namespace CrazyWizardNotes.Creatures.Realization
     {
         private ILogger Logger { get; }
         private IPhysicsService PhysicsService { get; }
+        private ICreatureLanguageService CreatureLanguageService { get; }
+        private ISoundService SoundService { get; }
+
+        private ISoundSource SoundSource { get; }
+        private ISoundReceiver SoundReceiver { get; }
 
         private IPhysical Physical { get; }
         private IHasSpacePoint HasSpacePoint { get; }
@@ -26,6 +32,10 @@ namespace CrazyWizardNotes.Creatures.Realization
         public Creature(
             ILogger logger,
             IPhysicsService physicsService,
+            ICreatureLanguageService creatureLanguageService,
+            ISoundService soundService,
+            ISoundSource soundSource,
+            ISoundReceiver soundReceiver,
             IPhysical physical,
             IHasSpacePoint hasSpacePoint,
             IHasAdjustableMass hasAdjustableMass,
@@ -35,6 +45,12 @@ namespace CrazyWizardNotes.Creatures.Realization
         {
             Logger = logger;
             PhysicsService = physicsService;
+            CreatureLanguageService = creatureLanguageService;
+            SoundService = soundService;
+
+            SoundSource = soundSource;
+            SoundReceiver = soundReceiver;
+
             Physical = physical;
             HasSpacePoint = hasSpacePoint;
             HasAdjustableMass = hasAdjustableMass;
@@ -43,6 +59,7 @@ namespace CrazyWizardNotes.Creatures.Realization
             CreatureVisualizer = creatureVisualizer;
 
             InitializeEat();
+            InitializeTalk();
         }
 
         public float OnCustomUpdateDelay => 1f;
@@ -66,6 +83,9 @@ namespace CrazyWizardNotes.Creatures.Realization
             var direction = spacePoint.Position - HasSpacePoint.SpacePoint.Position;
 
             Physical.ApplyWalk(direction, 3f, AverageWalkSpeed);
+
+            CreatureVisualizer.SetAngle(direction);
+            CreatureVisualizer.NotifyWalk();
         }
 
         public void Attack()

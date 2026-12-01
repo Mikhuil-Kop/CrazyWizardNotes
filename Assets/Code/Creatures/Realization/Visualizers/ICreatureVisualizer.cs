@@ -1,8 +1,11 @@
-﻿namespace CrazyWizardNotes.Creatures.Realization
+﻿using UNet;
+
+namespace CrazyWizardNotes.Creatures.Realization
 {
     public interface ICreatureVisualizer
     {
-        void StartEatAnimation();
-        void StartInteractAnimation();
+        public void SetAngle(Vector2D dest);
+        public void StartAnimation(string animationName);
+        public void NotifyWalk();
     }
 }

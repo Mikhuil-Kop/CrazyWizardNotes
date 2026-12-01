@@ -32,9 +32,9 @@ namespace UNet.Core.Realization
             var point = ray.GetPoint(-Camera.transform.position.z);
             var hit = Physics2D.Raycast(point, Vector2.zero);
 
-            CameraPosition = Camera.transform.position;
-            ScreenPointer = Input.mousePosition;
-            Pointer = point;
+            CameraPosition = (Vector2D)Camera.transform.position;
+            ScreenPointer = (Vector2D)Input.mousePosition;
+            Pointer = (Vector2D)point;
             PointedTargets = hit.transform != null
                 ? hit.transform.gameObject.GetComponents<IActor>()
                 : new IActor[0];
@@ -55,12 +55,12 @@ namespace UNet.Core.Realization
 
         public Vector2D WorldToScreen(Vector2D origin)
         {
-            return Camera.WorldToScreenPoint(origin);
+            return (Vector2D)Camera.WorldToScreenPoint(origin);
         }
 
         public Vector2D ScreenToWorld(Vector2D origin)
         {
-            return Camera.ScreenPointToRay(origin).origin;
+            return (Vector2D)Camera.ScreenPointToRay(origin).origin;
         }
     }
 }

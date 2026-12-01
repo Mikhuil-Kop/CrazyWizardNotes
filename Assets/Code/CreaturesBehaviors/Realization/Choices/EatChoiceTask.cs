@@ -4,13 +4,13 @@ using static CrazyWizardNotes.CreaturesBehaviors.Realization.CreatureChoiceTools
 
 namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 {
-    public sealed class GoingForFoodChoiceTask : ICreatureChoiceTask
+    public sealed class EatChoiceTask : ICreatureChoiceTask
     {
-        private GoingForFoodChoiceParams Params { get; }
+        private EatChoiceParams Params { get; }
         private IDisposable TargetClaim;
         private bool IsClaimed;
 
-        public GoingForFoodChoiceTask(GoingForFoodChoiceParams param)
+        public EatChoiceTask(EatChoiceParams param)
         {
             Params = param;
         }

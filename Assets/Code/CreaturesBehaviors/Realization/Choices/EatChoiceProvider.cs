@@ -7,13 +7,13 @@ using UNet.Physics.Abstractions;
 
 namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 {
-    public sealed class GoingForFoodChoiceProvider : ICreatureChoiceProvider
+    public sealed class EatChoiceProvider : ICreatureChoiceProvider
     {
         private IUServiceProvider ServiceProvider { get; }
         private IActorsCollectionService ActorsService { get; }
         private IActor Creature { get; }
 
-        public GoingForFoodChoiceProvider(IUServiceProvider serviceProvider, IActor creature)
+        public EatChoiceProvider(IUServiceProvider serviceProvider, IActor creature)
         {
             ServiceProvider = serviceProvider;
             Creature = creature;
@@ -31,7 +31,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         private ICreatureChoiceInfo GetChoice(IActor target)
         {
-            return new GoingForFoodChoiceInfo(new()
+            return new EatChoiceInfo(new()
             {
                 Services = new()
                 {

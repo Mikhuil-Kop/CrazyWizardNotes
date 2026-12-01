@@ -1,9 +1,10 @@
+using System;
 using Mathf = UnityEngine.Mathf;
 using Vector3 = UnityEngine.Vector3;
 
 namespace UNet
 {
-    public struct Vector3D
+    public struct Vector3D : IComparable<int>, IComparable<float>, IComparable<double>, IComparable<decimal>
     {
         public float X { get; set; }
         public float Y { get; set; }
@@ -25,6 +26,21 @@ namespace UNet
             set
             {
                 var scale = value / Magnitude;
+                X *= scale;
+                Y *= scale;
+                Z *= scale;
+            }
+        }
+
+        public float MagnitudeSqr
+        {
+            readonly get
+            {
+                return X * X + Y * Y + Z * Z;
+            }
+            set
+            {
+                var scale = value / MagnitudeSqr;
                 X *= scale;
                 Y *= scale;
                 Z *= scale;
@@ -54,6 +70,8 @@ namespace UNet
         public static Vector3D Forward => new(0, 0, 1);
         public static Vector3D Back => new(0, 0, -1);
         public static Vector3D One => new(1, 1, 1);
+        public static Vector3D PositiveInfinity => new(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
+        public static Vector3D NegativeInfinity => new(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
 
         public static Vector3D operator +(Vector3D a) => new(a.X, a.Y, a.Z);
         public static Vector3D operator -(Vector3D a) => new(-a.X, -a.Y, -a.Z);
@@ -66,28 +84,63 @@ namespace UNet
         public static Vector3D operator *(float b, Vector3D a) => new(a.X * b, a.Y * b, a.Z * b);
         public static Vector3D operator /(float b, Vector3D a) => new(a.X / b, a.Y / b, a.Z / b);
 
-        // Explicit conversion from 2D to 3D (Z = 0)
-        public static explicit operator Vector3D(Vector2D v)
-        {
-            return new Vector3D(v.X, v.Y, 0);
-        }
+        // Casting
 
-        // Explicit conversion from 3D to 2D (Z is dropped)
-        public static explicit operator Vector2D(Vector3D v)
-        {
-            return new Vector2D(v.X, v.Y);
-        }
+        public static explicit operator Vector3D(Vector2D v) => new(v.X, v.Y, 0);
+        public static explicit operator Vector2D(Vector3D v) => new(v.X, v.Y);
+        public static implicit operator Vector3(Vector3D param) => new(param.X, param.Y, param.Z);
+        public static implicit operator Vector3D(Vector3 param) => new(param.x, param.y, param.z);
 
-        // Implicit conversion to Unity's Vector3
-        public static implicit operator Vector3(Vector3D param)
-        {
-            return new Vector3(param.X, param.Y, param.Z);
-        }
+        // Comparsion
 
-        // Implicit conversion from Unity's Vector3
-        public static implicit operator Vector3D(Vector3 param)
-        {
-            return new Vector3D(param.x, param.y, param.z);
-        }
+        public readonly int CompareTo(int other) => other < 0 ? 1 : MagnitudeSqr.CompareTo(other * other);
+        public readonly int CompareTo(float other) => other < 0 ? 1 : MagnitudeSqr.CompareTo(other * other);
+        public readonly int CompareTo(double other) => other < 0 ? 1 : MagnitudeSqr.CompareTo(other * other);
+        public readonly int CompareTo(decimal other) => other < 0 ? 1 : MagnitudeSqr.CompareTo(other * other);
+
+        public static bool operator >(Vector3D left, Vector3D right) => left.MagnitudeSqr > right.MagnitudeSqr;
+        public static bool operator <(Vector3D left, Vector3D right) => left.MagnitudeSqr < right.MagnitudeSqr;
+        public static bool operator >=(Vector3D left, Vector3D right) => left.MagnitudeSqr >= right.MagnitudeSqr;
+        public static bool operator <=(Vector3D left, Vector3D right) => left.MagnitudeSqr <= right.MagnitudeSqr;
+
+        public static bool operator >(Vector3D left, int right) => left.CompareTo(right) > 0;
+        public static bool operator <(Vector3D left, int right) => left.CompareTo(right) < 0;
+        public static bool operator >=(Vector3D left, int right) => left.CompareTo(right) >= 0;
+        public static bool operator <=(Vector3D left, int right) => left.CompareTo(right) <= 0;
+
+        public static bool operator >(int left, Vector3D right) => right.CompareTo(left) < 0;
+        public static bool operator <(int left, Vector3D right) => right.CompareTo(left) > 0;
+        public static bool operator >=(int left, Vector3D right) => right.CompareTo(left) <= 0;
+        public static bool operator <=(int left, Vector3D right) => right.CompareTo(left) >= 0;
+
+        public static bool operator >(Vector3D left, float right) => left.CompareTo(right) > 0;
+        public static bool operator <(Vector3D left, float right) => left.CompareTo(right) < 0;
+        public static bool operator >=(Vector3D left, float right) => left.CompareTo(right) >= 0;
+        public static bool operator <=(Vector3D left, float right) => left.CompareTo(right) <= 0;
+
+        public static bool operator >(float left, Vector3D right) => right.CompareTo(left) < 0;
+        public static bool operator <(float left, Vector3D right) => right.CompareTo(left) > 0;
+        public static bool operator >=(float left, Vector3D right) => right.CompareTo(left) <= 0;
+        public static bool operator <=(float left, Vector3D right) => right.CompareTo(left) >= 0;
+
+        public static bool operator >(Vector3D left, double right) => left.CompareTo(right) > 0;
+        public static bool operator <(Vector3D left, double right) => left.CompareTo(right) < 0;
+        public static bool operator >=(Vector3D left, double right) => left.CompareTo(right) >= 0;
+        public static bool operator <=(Vector3D left, double right) => left.CompareTo(right) <= 0;
+
+        public static bool operator >(double left, Vector3D right) => right.CompareTo(left) < 0;
+        public static bool operator <(double left, Vector3D right) => right.CompareTo(left) > 0;
+        public static bool operator >=(double left, Vector3D right) => right.CompareTo(left) <= 0;
+        public static bool operator <=(double left, Vector3D right) => right.CompareTo(left) >= 0;
+
+        public static bool operator >(Vector3D left, decimal right) => left.CompareTo(right) > 0;
+        public static bool operator <(Vector3D left, decimal right) => left.CompareTo(right) < 0;
+        public static bool operator >=(Vector3D left, decimal right) => left.CompareTo(right) >= 0;
+        public static bool operator <=(Vector3D left, decimal right) => left.CompareTo(right) <= 0;
+
+        public static bool operator >(decimal left, Vector3D right) => right.CompareTo(left) < 0;
+        public static bool operator <(decimal left, Vector3D right) => right.CompareTo(left) > 0;
+        public static bool operator >=(decimal left, Vector3D right) => right.CompareTo(left) <= 0;
+        public static bool operator <=(decimal left, Vector3D right) => right.CompareTo(left) >= 0;
     }
 }

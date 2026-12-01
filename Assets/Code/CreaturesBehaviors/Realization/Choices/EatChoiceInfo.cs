@@ -2,18 +2,18 @@ using CrazyWizardNotes.CreaturesBehaviors.Abstractions;
 
 namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 {
-    public sealed class GoingForFoodChoiceInfo : ICreatureChoiceInfo
+    public sealed class EatChoiceInfo : ICreatureChoiceInfo
     {
-        private GoingForFoodChoiceParams Params { get; }
+        private EatChoiceParams Params { get; }
 
-        public GoingForFoodChoiceInfo(GoingForFoodChoiceParams param)
+        public EatChoiceInfo(EatChoiceParams param)
         {
             Params = param;
         }
 
         public ICreatureChoiceTask GetChoiceTask()
         {
-            return new GoingForFoodChoiceTask(Params);
+            return new EatChoiceTask(Params);
         }
 
         public ChoiceValue GetChoiceValue()

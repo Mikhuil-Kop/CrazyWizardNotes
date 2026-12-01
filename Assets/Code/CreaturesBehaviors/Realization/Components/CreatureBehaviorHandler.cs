@@ -25,7 +25,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             {
                 NormalTask = OnRareUpdate,
                 RepeatTime = 1f,
-                InitialDelay = UnityEngine.Random.value, // Нужно равномерно распределять множество задач.
+                InitialDelay = 1f * UnityEngine.Random.value, // Нужно равномерно распределять множество задач.
                 WaitType = AsyncJobWaitType.None,
             });
         }

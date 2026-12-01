@@ -44,9 +44,29 @@ namespace CrazyWizardNotes.Editor
                 return;
             }
 
-            foreach (var service in list ?? new T[0])
+            foreach (var e in list ?? new T[0])
             {
-                EditorGUILayout.LabelField($"- {foo(service)}");
+                EditorGUILayout.LabelField($"- {foo(e)}");
+            }
+
+            EditorGUILayout.EndFoldoutHeaderGroup();
+        }
+
+        public static void LayoutList<T>(IEnumerable<T> list, Action<T> draw, ref bool showAdvanced)
+        {
+            showAdvanced = EditorGUILayout.BeginFoldoutHeaderGroup(showAdvanced, "Components");
+
+            if (!showAdvanced)
+            {
+                EditorGUILayout.EndFoldoutHeaderGroup();
+                return;
+            }
+
+            foreach (var e in list ?? new T[0])
+            {
+                EditorGUILayout.BeginVertical();
+                draw(e);
+                EditorGUILayout.EndVertical();
             }
 
             EditorGUILayout.EndFoldoutHeaderGroup();

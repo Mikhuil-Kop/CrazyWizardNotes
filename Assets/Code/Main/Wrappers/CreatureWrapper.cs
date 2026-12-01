@@ -20,11 +20,13 @@ namespace CrazyWizardNotes.Main.Wrappers
         {
             return new[]
             {
+                typeof(UNet.Sound.Realization.SoundSource),
+                typeof(UNet.Sound.Realization.SoundReceiver),
                 typeof(UNet.Core.Realization.Destroyable),
                 typeof(UNet.Physics.Realization.PhysicalObject),
                 typeof(Creatures.Realization.Creature),
                 typeof(CreaturesBehaviors.Realization.CreatureBehaviorHandler),
-                typeof(CreaturesBehaviors.Realization.DefaultCreatureBehavior),
+                typeof(CreaturesBehaviors.Realization.HumanCreatureBehavior),
             }
             .Concat(Elements.Realization.ElementsWrapping.GetComponentsForPhysicalObject())
             .Concat(Elements.Realization.ElementsWrapping.GetWorkersForPhysicalObject());

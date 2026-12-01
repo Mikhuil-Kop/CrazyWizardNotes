@@ -97,7 +97,7 @@ namespace CrazyWizardNotes.Creatures.Realization
 
             EatTarget = target;
 
-            CreatureVisualizer.StartEatAnimation();
+            CreatureVisualizer.StartAnimation("Eat");
         }
 
         private void CompleteEat()

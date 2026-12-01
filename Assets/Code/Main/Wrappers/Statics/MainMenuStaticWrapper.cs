@@ -44,7 +44,7 @@ namespace CrazyWizardNotes.Main.Wrappers
                 typeof(UNet.Core.Realization.CameraService),
                 typeof(UNet.Core.Realization.DebugGizmosService),
                 typeof(UNet.Core.Realization.EventsService),
-                typeof(UNet.Core.Realization.DebugLogger),
+                typeof(UNet.Core.Realization.StaticDebugLogger),
                 typeof(UNet.Core.Realization.ResourcesService),
                 typeof(UNet.Core.Realization.SceneLoadService),
                 typeof(UNet.Core.Realization.SceneLoadResourceService),
