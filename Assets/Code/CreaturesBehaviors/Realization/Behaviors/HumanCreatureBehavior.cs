@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UNet.Core.Abstractions;
 using Mathf = UnityEngine.Mathf;
+using Random = UnityEngine.Random;
 
 namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 {
@@ -29,20 +30,25 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         #region Состояние
 
+        // Sufficiency-переменные принимают значения от 0 до 1. 0 - потребность максимальная, 1 - потребность полностью удовлетворена.
+        // Эти переменные перерасчитываются в зависимости от состояния компонентов существа и событий с ними.
+
+        private float FoodSufficiency { get; set; }
+        private float WaterSufficiency { get; set; }
+        private float RestSufficiency { get; set; }
+        private float SocialSufficiency { get; set; }
+
+        // Настроение персонажа. Принимает от 0 до 1. Зависит от Sufficency-переменных и событий, происходящих с существом.
+
         private float Mood { get; set; }
         private float Anger { get; set; }
         private float Sadness { get; set; }
         private float Isolation { get; set; }
 
-        private float ConversationHappened { get; set; }
-        private float RestHappened { get; set; }
+        // Итоговые множители.
 
-        private float PhysiologyNeeds { get; set; }
-        private float SafetyNeeds { get; set; }
-        private float SocialNeeds { get; set; }
-        private float LearningNeeds { get; set; }
-        private float CreationNeeds { get; set; }
-
+        private Needs SelfishnessNeeds { get; }
+        private Needs CollectivityNeeds { get; }
 
         #endregion
 
@@ -74,17 +80,6 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             };
         }
 
-        protected override void RecalcDataForChoices()
-        {
-            PhysiologyNeeds = 1f;
-            SafetyNeeds = 1f;
-
-            SocialNeeds = 1f;
-
-            LearningNeeds = 1f;
-            CreationNeeds = 1f;
-        }
-
         protected override float ValueToFloat(ChoiceValue choice)
         {
             if (choice.NeedsValues.Length == 0)
@@ -95,141 +90,46 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             return choice.NeedsValues.Sum(NeedsValueToFloat);
         }
 
-        protected virtual float NeedsValueToFloat(NeedsValue value)
+        protected virtual float NeedsValueToFloat(ChoiceNeeds value)
         {
-            var physiologyNeeds = PhysiologyNeeds;
-            var safetyNeeds = SafetyNeeds;
-            var socialNeeds = SocialNeeds;
-            var learningNeeds = LearningNeeds;
-            var creationNeeds = CreationNeeds;
+            var s = value.SelfishnessMult == 0 ? 0 : value.SelfishnessMult * (value.Needs * SelfishnessNeeds);
+            var c = value.CollectivityMult == 0 ? 0 : value.CollectivityMult * (value.Needs * CollectivityNeeds);
 
-            // Базовое значение потребностей
+            var timeMult = 1f / (1f + value.TimeDelayMod);
+            var randomMult = Random.Range(0.9f, 1.1f);
 
-            var physiologyValue =
-                  value.Air
-                + value.Water
-                + value.Food
-                + value.Rest
-                + value.Temperature
-                + value.Pleasure;
-
-            var safetyValue =
-                  value.Safety;
-
-            var socialValue =
-                  value.Communication
-                + value.Love
-                + value.Calmness * value.SelfishnessMult * Anger
-                + value.Cheerfulness * value.SelfishnessMult * Sadness;
-
-            var learningValue =
-                  value.Learning;
-
-            var creationValue =
-                  value.Creativity
-                + value.Aesthetics
-                + value.Nature;
-
-            // Расставление приоритетов по пирамиде Маслоу
-
-            safetyValue *= Prioritize(physiologyNeeds);
-            socialValue *= Prioritize(physiologyNeeds, safetyNeeds);
-            learningValue *= Prioritize(physiologyNeeds, safetyNeeds, socialNeeds);
-            creationValue *= Prioritize(physiologyNeeds, safetyNeeds, socialNeeds, learningNeeds);
-
-            // Применение модификаторов
-
-            // Объединение
-
-            return physiologyValue + safetyValue + socialValue + learningValue + creationValue;
+            return (s + c) * value.ProbabilityMult * timeMult * randomMult;
         }
 
         #endregion
 
         #region Реакция на мир
 
+        protected override void OnNewChoice()
+        {
+            // Grok, допиши.
+        }
+
         public void OnCustomUpdate()
         {
             var deltaTime = OnCustomUpdateDelay;
 
-            ConversationHappened = Math.Clamp(ConversationHappened - deltaTime * 0.1f, 0f, 100f);
-            RestHappened = Math.Clamp(RestHappened - deltaTime * 0.05f, 0f, 100f);
-
-            if (ConversationHappened <= 1f)
-            {
-                Mood -= deltaTime * 0.1f;
-            }
-
-            if (RestHappened <= 1f)
-            {
-                Mood -= deltaTime * 0.1f;
-            }
-
-            // Стабилизация
-            Mood *= Math.Max(1f - deltaTime * 0.01f, 0f);
+            // Grok, допиши.
         }
 
         private void OnTalkSaid(TalkSentence sentence)
         {
-            ConversationHappened += 1f;
-
-            if (sentence.Shout)
-            {
-                Anger -= 20f;
-                return;
-            }
-
-            if (sentence.Whine)
-            {
-                Sadness -= 20f;
-                return;
-            }
-
-            if (Likes.Contains(sentence.Type))
-            {
-                Mood += 10f;
-                return;
-            }
-
-            if (Dislikes.Contains(sentence.Type))
-            {
-                Mood += 10f;
-                return;
-            }
+            // Grok, допиши.
         }
 
         private void OnTalkHeard(IActor talker, TalkSentence sentence)
         {
-            ConversationHappened += 1f;
-
-            if (sentence.Shout)
-            {
-                Mood += 20f;
-                return;
-            }
-
-            if (sentence.Whine)
-            {
-                Mood -= 10f;
-                return;
-            }
-
-            if (Likes.Contains(sentence.Type))
-            {
-                Mood += 5f;
-                return;
-            }
-
-            if (Dislikes.Contains(sentence.Type))
-            {
-                Mood -= 5f;
-                return;
-            }
+            // Grok, допиши.
         }
 
         private void OnRestUpdated(IActor actor, float restDeltaTime)
         {
-            RestHappened = Math.Clamp(RestHappened + 1f * restDeltaTime, 0f, 100f);
+            // Grok, допиши.
         }
 
         #endregion
@@ -249,25 +149,25 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         #region Уникальные выборы
 
-        private NeedsValue TalkSentenceOpinion(TalkSentence sentence)
+        private ChoiceNeeds TalkSentenceOpinion(TalkSentence sentence)
         {
             if (Likes.Contains(sentence.Type))
             {
-                return new NeedsValue()
+                return new ChoiceNeeds()
                 {
                     Communication = float.MaxValue,
                 };
             }
             else if (Dislikes.Contains(sentence.Type))
             {
-                return new NeedsValue()
+                return new ChoiceNeeds()
                 {
                     Communication = -100000f,
                 };
             }
             else
             {
-                return new NeedsValue()
+                return new ChoiceNeeds()
                 {
                     Communication = 1f,
                 };

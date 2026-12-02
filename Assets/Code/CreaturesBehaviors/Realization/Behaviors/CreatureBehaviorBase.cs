@@ -14,7 +14,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         public ICreatureChoiceTask GetNewTask()
         {
-            RecalcDataForChoices();
+            OnNewChoice();
 
             ChoicesProviders ??= GetChoiceProviders().ToList();
 
@@ -35,7 +35,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             return maxChoice?.GetChoiceTask();
         }
 
-        protected abstract void RecalcDataForChoices();
+        protected abstract void OnNewChoice();
         protected abstract IEnumerable<ICreatureChoiceProvider> GetChoiceProviders();
         protected abstract float ValueToFloat(ChoiceValue choice);
 

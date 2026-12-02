@@ -13,10 +13,10 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
         private IUServiceProvider ServiceProvider { get; }
         private IActorsCollectionService ActorsService { get; }
         private IActor Creature { get; }
-        private Func<TalkSentence, NeedsValue> Opinion { get; }
+        private Func<TalkSentence, ChoiceNeeds> Opinion { get; }
         private IList<TalkSentence> Topics { get; }
 
-        public TalkChoiceProvider(IUServiceProvider serviceProvider, IActor creature, Func<TalkSentence, NeedsValue> opinion = null)
+        public TalkChoiceProvider(IUServiceProvider serviceProvider, IActor creature, Func<TalkSentence, ChoiceNeeds> opinion = null)
         {
             ServiceProvider = serviceProvider;
             Creature = creature;

@@ -14,7 +14,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
         public CreatureParams Creature { get; internal set; }
         public TargetParams Target { get; internal set; }
         public TalkSentence Sentence { get; internal set; }
-        public Func<TalkSentence, NeedsValue> SentenceOpinion { get; internal set; }
+        public Func<TalkSentence, ChoiceNeeds> SentenceOpinion { get; internal set; }
 
         public class ServicesParams
         {

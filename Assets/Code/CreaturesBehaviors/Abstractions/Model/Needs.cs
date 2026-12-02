@@ -1,22 +1,7 @@
 ﻿namespace CrazyWizardNotes.CreaturesBehaviors.Abstractions
 {
-    public struct NeedsValue
+    public struct Needs
     {
-        /// <summary>
-        /// Модификатор. Определяет, насколько сильно данные эффекты применимы к самому существу.
-        /// </summary>
-        public float SelfishnessMult { get; set; }
-
-        /// <summary>
-        /// Модификатор. Определяет, насколько сильно данные эффекты применимы к прочим существам.
-        /// </summary>
-        public float CollectivityMult { get; set; }
-
-        /// <summary>
-        /// Модификатор. Определяет, спустя сколько времени эффекты окажут влияние.
-        /// </summary>
-        public float TimeDelayMod { get; set; }
-
         #region Физиология
 
         public float Air { get; set; }
@@ -26,13 +11,13 @@
         public float Temperature { get; set; }
         public float Pleasure { get; set; }
 
-        #endregion Физиология
+        #endregion
 
         #region Безопасность
 
         public float Safety { get; set; }
 
-        #endregion Безопасность
+        #endregion
 
         #region Социум
 
@@ -56,7 +41,7 @@
         /// </summary>
         public float Cheerfulness { get; set; }
 
-        #endregion Социум
+        #endregion
 
         #region Обучение
 
@@ -69,7 +54,29 @@
         public float Creativity { get; set; }
         public float Aesthetics { get; set; }
         public float Nature { get; set; }
-        
+
         #endregion
+
+        /// <summary>
+        /// Скалярное произведение.
+        /// </summary>
+        public static float operator *(Needs a, Needs b)
+        {
+            return a.Air * b.Air
+                 + a.Water * b.Water
+                 + a.Food * b.Food
+                 + a.Rest * b.Rest
+                 + a.Temperature * b.Temperature
+                 + a.Pleasure * b.Pleasure
+                 + a.Safety * b.Safety
+                 + a.Communication * b.Communication
+                 + a.Love * b.Love
+                 + a.Calmness * b.Calmness
+                 + a.Cheerfulness * b.Cheerfulness
+                 + a.Learning * b.Learning
+                 + a.Creativity * b.Creativity
+                 + a.Aesthetics * b.Aesthetics
+                 + a.Nature * b.Nature;
+        }
     }
 }

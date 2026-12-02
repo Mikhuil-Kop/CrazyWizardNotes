@@ -18,7 +18,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         public ChoiceValue GetChoiceValue()
         {
-            return new NeedsValue
+            return new ChoiceNeeds
             {
                 SelfishnessMult = 0f,
                 Communication = 1f,
