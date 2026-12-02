@@ -34,9 +34,10 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
         private float Sadness { get; set; }
         private float Isolation { get; set; }
 
-        private float СonversationHappened { get; set; }
+        private float ConversationHappened { get; set; }
+        private float RestHappened { get; set; }
 
-        private float PhysiologyNeeds { get; set;  }
+        private float PhysiologyNeeds { get; set; }
         private float SafetyNeeds { get; set; }
         private float SocialNeeds { get; set; }
         private float LearningNeeds { get; set; }
@@ -47,13 +48,14 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         #region Функционал
 
-        public HumanCreatureBehavior(IUServiceProvider serviceProvider, IActor actor, ICanTalk canTalk)
+        public HumanCreatureBehavior(IUServiceProvider serviceProvider, IActor actor, ICanTalk canTalk, ICanRest canRest)
         {
             ServiceProvider = serviceProvider;
             Actor = actor;
 
             canTalk.OnTalkSaid += OnTalkSaid;
             canTalk.OnTalkHeard += OnTalkHeard;
+            canRest.OnRestUpdated += OnRestUpdated;
 
             var sentenceTypes = Enum.GetValues(typeof(TalkSentenceType)).Cast<TalkSentenceType>();
 
@@ -66,6 +68,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             return new ICreatureChoiceProvider[]
             {
                 new EatChoiceProvider(ServiceProvider, Actor),
+                new RestChoiceProvider(ServiceProvider, Actor),
                 new ListenChoiceProvider(ServiceProvider, Actor),
                 new TalkChoiceProvider(ServiceProvider, Actor, TalkSentenceOpinion),
             };
@@ -75,7 +78,9 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
         {
             PhysiologyNeeds = 1f;
             SafetyNeeds = 1f;
+
             SocialNeeds = 1f;
+
             LearningNeeds = 1f;
             CreationNeeds = 1f;
         }
@@ -104,7 +109,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
                   value.Air
                 + value.Water
                 + value.Food
-                + value.Sleep
+                + value.Rest
                 + value.Temperature
                 + value.Pleasure;
 
@@ -114,7 +119,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             var socialValue =
                   value.Communication
                 + value.Love
-                + value.Calmness     * value.SelfishnessMult * Anger
+                + value.Calmness * value.SelfishnessMult * Anger
                 + value.Cheerfulness * value.SelfishnessMult * Sadness;
 
             var learningValue =
@@ -133,7 +138,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             creationValue *= Prioritize(physiologyNeeds, safetyNeeds, socialNeeds, learningNeeds);
 
             // Применение модификаторов
-            
+
             // Объединение
 
             return physiologyValue + safetyValue + socialValue + learningValue + creationValue;
@@ -143,22 +148,40 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         #region Реакция на мир
 
-        public void OnUpdate(float deltaTime)
+        public void OnCustomUpdate()
         {
-            throw new NotImplementedException();
+            var deltaTime = OnCustomUpdateDelay;
+
+            ConversationHappened = Math.Clamp(ConversationHappened - deltaTime * 0.1f, 0f, 100f);
+            RestHappened = Math.Clamp(RestHappened - deltaTime * 0.05f, 0f, 100f);
+
+            if (ConversationHappened <= 1f)
+            {
+                Mood -= deltaTime * 0.1f;
+            }
+
+            if (RestHappened <= 1f)
+            {
+                Mood -= deltaTime * 0.1f;
+            }
+
+            // Стабилизация
+            Mood *= Math.Max(1f - deltaTime * 0.01f, 0f);
         }
 
         private void OnTalkSaid(TalkSentence sentence)
         {
+            ConversationHappened += 1f;
+
             if (sentence.Shout)
             {
-                Anger += 20f;
+                Anger -= 20f;
                 return;
             }
 
             if (sentence.Whine)
             {
-                Sadness += 20f;
+                Sadness -= 20f;
                 return;
             }
 
@@ -177,6 +200,36 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         private void OnTalkHeard(IActor talker, TalkSentence sentence)
         {
+            ConversationHappened += 1f;
+
+            if (sentence.Shout)
+            {
+                Mood += 20f;
+                return;
+            }
+
+            if (sentence.Whine)
+            {
+                Mood -= 10f;
+                return;
+            }
+
+            if (Likes.Contains(sentence.Type))
+            {
+                Mood += 5f;
+                return;
+            }
+
+            if (Dislikes.Contains(sentence.Type))
+            {
+                Mood -= 5f;
+                return;
+            }
+        }
+
+        private void OnRestUpdated(IActor actor, float restDeltaTime)
+        {
+            RestHappened = Math.Clamp(RestHappened + 1f * restDeltaTime, 0f, 100f);
         }
 
         #endregion
@@ -219,11 +272,6 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
                     Communication = 1f,
                 };
             }
-        }
-
-        public void OnCustomUpdate()
-        {
-            throw new NotImplementedException();
         }
 
         #endregion
