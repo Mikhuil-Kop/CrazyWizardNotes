@@ -1,5 +1,6 @@
 using System;
 using UNet.Physics.Abstractions;
+using UNet.Core.Abstractions;
 
 namespace CrazyWizardNotes.Creatures.Abstractions
 {
@@ -19,12 +20,18 @@ namespace CrazyWizardNotes.Creatures.Abstractions
 
     public interface ICanCarry
     {
-        public void Carry(ICarrieble carry);
+        bool IsCarrying { get; }
+        ICarrieble Carried { get; }
+        bool TryCarry(ICarrieble carry);
+        void Drop();
     }
 
     public interface ICarrieble
     {
-
+        float Weight { get; }
+        bool IsPinned { get; }
+        IHasSpacePoint HasSpacePoint { get; }
+        IPhysical Physical { get; }
     }
 
     public interface ICanAttack
