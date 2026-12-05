@@ -10,6 +10,7 @@ namespace UNet.Core.Abstractions
         IReadonlyTags Tags { get; }
         bool Exists { get; }
         bool Is<T>() where T : class;
+        bool Is<T>(out T t) where T : class;
         T As<T>() where T : class;
     }
 
