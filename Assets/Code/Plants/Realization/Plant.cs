@@ -1,6 +1,7 @@
 using CrazyWizardNotes.Creatures.Abstractions;
 using CrazyWizardNotes.LifeEnergy.Abstractions;
 using CrazyWizardNotes.Plants.Abstractions;
+using System;
 using UNet.Core.Abstractions;
 
 namespace CrazyWizardNotes.Plants.Realization
@@ -32,7 +33,7 @@ namespace CrazyWizardNotes.Plants.Realization
             CaloriesMax = CaloriesLeft = calories;
         }
 
-        public void OnCustomUpdate()
+        public virtual void OnCustomUpdate()
         {
             // Рост со спадающей скоростью, зависит от LifeEnergy
             var growthSpeed = 0.05f * (LifeEnergy / MaxLifeEnergy) / (1f + Growth * 0.01f);
