@@ -18,7 +18,9 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
             CreatureChoiceProviders = new ICreatureChoiceProvider[]
             {
-                new GoingForFoodChoiceProvider(ServiceProvider, Actor)
+                new GoingForFoodChoiceProvider(ServiceProvider, Actor),
+                new ProvideResourcesChoiceProvider(ServiceProvider, Actor),
+                new DoWorkChoiceProvider(ServiceProvider, Actor)
             };
         }
 
