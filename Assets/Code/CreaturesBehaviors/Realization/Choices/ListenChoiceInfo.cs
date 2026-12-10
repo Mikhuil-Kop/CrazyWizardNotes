@@ -21,7 +21,14 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             return new ChoiceNeeds
             {
                 SelfishnessMult = 0f,
-                Communication = 1f,
+                CollectivityMult = 1f,
+                ProbabilityMult = 1f,
+                TimeDelayMod = 3f,
+
+                Needs = new()
+                {
+                    Communication = 1f,
+                }
             };
         }
     }

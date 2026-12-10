@@ -7,7 +7,7 @@ using UNet.Sound.Abstractions;
 
 namespace CrazyWizardNotes.Creatures.Realization
 {
-    public sealed partial class Creature : ICreature, ICanWalk, ICanCarry, ICanAttack, IHasName, IHasEmotion, IHandlesCustomUpdate, IHandlesFixedUpdate
+    public sealed partial class Creature : ICreature, ICanWalk, ICanCarry, ICanAttack, IHasName, IHasEmotion, IHandlesUpdate, IHandlesCustomUpdate, IHandlesFixedUpdate
     {
         private ILogger Logger { get; }
         private IPhysicsService PhysicsService { get; }
@@ -17,6 +17,7 @@ namespace CrazyWizardNotes.Creatures.Realization
         private ISoundSource SoundSource { get; }
         private ISoundReceiver SoundReceiver { get; }
 
+        private IActor Actor { get; }
         private IPhysical Physical { get; }
         private IHasSpacePoint HasSpacePoint { get; }
         private IHasAdjustableMass HasAdjustableMass { get; }
@@ -36,6 +37,7 @@ namespace CrazyWizardNotes.Creatures.Realization
             ISoundService soundService,
             ISoundSource soundSource,
             ISoundReceiver soundReceiver,
+            IActor actor,
             IPhysical physical,
             IHasSpacePoint hasSpacePoint,
             IHasAdjustableMass hasAdjustableMass,
@@ -51,6 +53,7 @@ namespace CrazyWizardNotes.Creatures.Realization
             SoundSource = soundSource;
             SoundReceiver = soundReceiver;
 
+            Actor = actor;
             Physical = physical;
             HasSpacePoint = hasSpacePoint;
             HasAdjustableMass = hasAdjustableMass;
@@ -60,12 +63,18 @@ namespace CrazyWizardNotes.Creatures.Realization
 
             InitializeEat();
             InitializeTalk();
+            InitializeRest();
         }
 
         public float OnCustomUpdateDelay => 1f;
         public void OnCustomUpdate()
         {
             OnRareUpdateEat(OnCustomUpdateDelay);
+        }
+
+        public void OnUpdate(float deltaTime)
+        {
+            OnUpdateRest(deltaTime);
         }
 
         public void OnFixedUpdate(float fixedDeltaTime)

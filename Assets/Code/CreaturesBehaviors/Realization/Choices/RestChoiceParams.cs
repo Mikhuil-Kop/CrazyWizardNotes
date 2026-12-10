@@ -7,6 +7,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
     {
         public ServicesParams Services { get; internal set; }
         public CreatureParams Creature { get; internal set; }
+        public float RestTime { get; internal set; }
 
         public class ServicesParams
         {

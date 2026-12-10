@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UNet.Core.Abstractions;
 
 namespace UNet.Core.Realization
@@ -8,21 +9,21 @@ namespace UNet.Core.Realization
     {
         public void LogInfo(string message, params object[] args)
         {
-            var text = string.Format(message, FormatObjects(args));
+            var text = args.Length == 0 ? message : string.Format(message, FormatObjects(args).ToArray());
 
             UnityEngine.Debug.Log(text);
         }
 
         public void LogWarning(Exception exception, string message, params object[] args)
         {
-            var text = string.Format(message, FormatObjects(args));
+            var text = args.Length == 0 ? message : string.Format(message, FormatObjects(args).ToArray());
 
             UnityEngine.Debug.LogWarning(text);
         }
 
         public void LogError(Exception exception, string message, params object[] args)
         {
-            var text = string.Format(message, FormatObjects(args));
+            var text = args.Length == 0 ? message : string.Format(message, FormatObjects(args).ToArray());
 
             if (exception != null)
             {
@@ -36,7 +37,9 @@ namespace UNet.Core.Realization
         {
             foreach (var x in args)
             {
-                if (x.GetType().IsClass)
+                var type = x.GetType();
+
+                if (type.IsClass)
                 {
                     yield return UnityEngine.JsonUtility.ToJson(x);
                 }

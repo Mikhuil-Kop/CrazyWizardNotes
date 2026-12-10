@@ -1,6 +1,5 @@
 using CrazyWizardNotes.Creatures.Abstractions;
 using System;
-using UNet.Core.Abstractions;
 
 namespace CrazyWizardNotes.Creatures.Realization
 {
@@ -8,81 +7,95 @@ namespace CrazyWizardNotes.Creatures.Realization
     {
         #region Поля
 
-        private IActor TalkActorTarget { get; set; }
-        private TalkSentence TalkSentenceTarget { get; set; }
-        public event OnTalkHeardEventHandler OnTalkHeard;
+        public float RestEnergy { get; private set; }
+        public float RestEnergyFade { get; private set; }
+        public float RestEnergyRegain { get; private set; }
+
+
+        private bool IsResting { get; set; }
+        private float TargetSleepTime { get; set; }
+        private float CompleteRestTime { get; set; }
+        public event OnRestStartedEventHandler OnRestStarted;
+        public event OnRestUpdatedEventHandler OnRestUpdated;
+        public event OnRestEndedEventHandler OnRestEnded;
 
         #endregion
 
         #region Реализация
 
-        private void InitializeTalk()
+        private void InitializeRest()
         {
-            HasAnimationEvents.OnAnimationEvent += (x) =>
-            {
-                if (x == "Talk_Completed")
-                {
-                    CompleteTalk();
-                }
-            };
-
-            SoundReceiver.OnSoundRecieved += (sound) =>
-            {
-                var sentence = CreatureLanguageService.Translate(sound.Sound);
-
-                if (sentence != null)
-                {
-                    // TODO: доделать Actor-а
-                    OnTalkHeard?.Invoke(null, sentence);
-                }
-            };
+            RestEnergy = 1f;
+            RestEnergyFade = 1 / 30f;
+            RestEnergyRegain = 1 / 10f;
         }
 
-        // IActor target на данный момент не используется. Задел на будущее.
-        public void StartTalk(IActor target, TalkSentence sentence)
+        public void StartRest(float maxRestTime)
         {
             if (IsBusy)
             {
                 return;
             }
 
-            UnityEngine.Debug.Log("StartTalk");
-
-            TalkActorTarget = target;
-            TalkSentenceTarget = sentence ?? throw new ArgumentNullException(nameof(sentence));
-
-            CreatureVisualizer.StartAnimation("Talk");
-        }
-
-        private void CompleteTalk()
-        {
-            if (TalkSentenceTarget == null)
+            if (IsResting)
             {
                 return;
             }
 
-            UnityEngine.Debug.Log("CompleteTalk");
+            UnityEngine.Debug.Log("StartRest");
 
-            var sentence = TalkSentenceTarget;
+            IsResting = true;
+            TargetSleepTime = maxRestTime;
+            CompleteRestTime = 0f;
 
-            TalkActorTarget = null;
-            TalkSentenceTarget = null;
-
-            var text = CreatureLanguageService.Translate(sentence);
-
-            SoundService.MakeSound(SoundSource, text, 1f);
+            OnRestStarted?.Invoke(Actor);
         }
 
-        public void StartListen()
+        public void EndRest()
         {
-            if (IsBusy)
+            if (!IsResting)
             {
                 return;
             }
 
-            UnityEngine.Debug.Log("StartListen");
+            UnityEngine.Debug.Log("CompleteRest");
 
-            CreatureVisualizer.StartAnimation("Listen");
+            var completeRestTime = CompleteRestTime;
+
+            IsResting = false;
+            TargetSleepTime = -1f;
+            CompleteRestTime = 0f;
+
+            OnRestEnded?.Invoke(Actor, completeRestTime);
+        }
+
+        private void OnUpdateRest(float deltaTime)
+        {
+            if (IsResting)
+            {
+                RestEnergy += deltaTime * RestEnergyRegain;
+                CompleteRestTime += deltaTime;
+
+                CreatureVisualizer.NotifyRest();
+
+                OnRestUpdated?.Invoke(Actor, deltaTime);
+            }
+            else
+            {
+                RestEnergy -= deltaTime * RestEnergyFade;
+            }
+
+            RestEnergy = Math.Clamp(RestEnergy, 0f, 1f);
+
+            if (TargetSleepTime > 0f || RestEnergy > 0.9f)
+            {
+                TargetSleepTime -= deltaTime;
+
+                if (TargetSleepTime <= 0f)
+                {
+                    EndRest();
+                }
+            }
         }
 
         #endregion

@@ -11,6 +11,7 @@ namespace CrazyWizardNotes.Creatures.Realization
         private IActor TalkActorTarget { get; set; }
         private TalkSentence TalkSentenceTarget { get; set; }
         public event OnTalkHeardEventHandler OnTalkHeard;
+        public event OnTalkSaidEventHandler OnTalkSaid;
 
         #endregion
 
@@ -71,6 +72,8 @@ namespace CrazyWizardNotes.Creatures.Realization
             var text = CreatureLanguageService.Translate(sentence);
 
             SoundService.MakeSound(SoundSource, text, 1f);
+
+            OnTalkSaid?.Invoke(sentence);
         }
 
         public void StartListen()

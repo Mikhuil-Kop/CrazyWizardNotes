@@ -21,8 +21,14 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             return new ChoiceNeeds()
             {
                 SelfishnessMult = 1f,
+                CollectivityMult = 0f,
+                ProbabilityMult = 1f,
                 TimeDelayMod = Params.Distance.Magnitude / Params.AverageWalkSpeed,
-                Food = Params.Target.Eatable?.CaloriesLeft ?? 0f,
+
+                Needs = new Needs()
+                {
+                    Food = Params.Target.Eatable?.CaloriesLeft ?? 0f / 1200f,
+                },
             };
         }
     }

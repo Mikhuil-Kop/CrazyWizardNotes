@@ -1,6 +1,7 @@
 using CrazyWizardNotes.Creatures.Abstractions;
 using CrazyWizardNotes.CreaturesBehaviors.Abstractions;
 using System.Collections.Generic;
+using System.Linq;
 using UNet.Core.Abstractions;
 
 namespace CrazyWizardNotes.CreaturesBehaviors.Realization
@@ -16,19 +17,22 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         public IEnumerable<ICreatureChoiceInfo> GetChoices()
         {
-            var result = new RestChoiceInfo(new()
+            foreach (var time in Enumerable.Range(1, 5))
             {
-                Services = new()
+                yield return new RestChoiceInfo(new()
                 {
-                },
-                Creature = new()
-                {
-                    Actor = Creature,
-                    CanRest = Creature.As<ICanRest>(),
-                }
-            });
+                    Services = new()
+                    {
+                    },
+                    Creature = new()
+                    {
+                        Actor = Creature,
+                        CanRest = Creature.As<ICanRest>(),
+                    },
+                    RestTime = time * 3f,
+                });
 
-            return new[] { result };
+            }
         }
     }
 }

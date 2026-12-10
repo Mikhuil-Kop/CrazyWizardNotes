@@ -7,12 +7,14 @@ namespace CrazyWizardNotes.Main.Wrappers
     public class CreatureWrapper : TypedWrapperBase
     {
         public Elements.Realization.MaterialConfigScriptable MaterialConfigScript;
+        public CreaturesBehaviors.Realization.HumanBehaviorConfig HumanBehaviorConfig;
 
         protected override IEnumerable<object> GetObjects()
         {
-            return new[]
+            return new object[]
             {
-                MaterialConfigScript.Value
+                MaterialConfigScript.Value,
+                HumanBehaviorConfig,
             };
         }
 

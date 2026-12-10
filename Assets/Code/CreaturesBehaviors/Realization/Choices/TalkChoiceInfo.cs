@@ -18,13 +18,15 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         public ChoiceValue GetChoiceValue()
         {
-            var result = Params.SentenceOpinion.Invoke(Params.Sentence);
+            return new ChoiceNeeds()
+            {
+                SelfishnessMult = 1f,
+                CollectivityMult = 1f,
+                ProbabilityMult = 1f,
+                TimeDelayMod = Params.Distance.Magnitude / Params.AverageWalkSpeed,
 
-            result.SelfishnessMult = 1f;
-            result.CollectivityMult = 1f;
-            result.TimeDelayMod = Params.Distance.Magnitude / Params.AverageWalkSpeed;
-
-            return result;
+                Needs = Params.SentenceOpinion.Invoke(Params.Sentence)
+            };
         }
     }
 }

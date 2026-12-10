@@ -14,16 +14,18 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         public bool IsCompleted => false;
 
-        public void OnTaskUpdate(float deltaTime)
+        public void OnTaskStart()
         {
+            Params.Creature.CanRest.StartRest(Params.RestTime);
+        }
+        
+        public void OnTaskEnd()
+        {
+            Params.Creature.CanRest.EndRest();
         }
 
-        public void OnTaskFixedUpdate(float deltaTime)
-        {
-        }
-
-        public void OnTaskStart() { }
-        public void OnTaskEnd() { }
+        public void OnTaskUpdate(float deltaTime) { }
+        public void OnTaskFixedUpdate(float deltaTime) { }
         public void Dispose() { }
     }
 }

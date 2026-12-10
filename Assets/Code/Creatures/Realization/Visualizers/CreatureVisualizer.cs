@@ -7,10 +7,13 @@ namespace CrazyWizardNotes.Creatures.Realization
     public class CreatureVisualizer : MonoBehaviour, ICreatureVisualizer
     {
         private static readonly int WalkHash = Animator.StringToHash("Walk");
+        private static readonly int RestHash = Animator.StringToHash("Rest");
         private static readonly int RotationFHash = Animator.StringToHash("RotationF");
         public Animator Animator;
         private float WalkTimer = 0f;
         private bool Walk = false;
+        private float RestTimer = 0f;
+        private bool Rest = false;
 
 
         [Obsolete("Я не уверен, что такой метод анимации сейчас хороший. Лучше сделать через триггеры, но анимаций пока слишком много, чтобы для каждой городить триггеры.")]
@@ -51,6 +54,14 @@ namespace CrazyWizardNotes.Creatures.Realization
             Animator.SetBool(WalkHash, true);
         }
 
+        public void NotifyRest()
+        {
+            Rest = true;
+            RestTimer = 1.5f;
+
+            Animator.SetBool(RestHash, true);
+        }
+
         private void Update()
         {
             if (Walk)
@@ -61,6 +72,17 @@ namespace CrazyWizardNotes.Creatures.Realization
                 {
                     Walk = false;
                     Animator.SetBool(WalkHash, false);
+                }
+            }
+
+            if (Rest)
+            {
+                RestTimer -= Time.deltaTime;
+
+                if (RestTimer <= 0f)
+                {
+                    Rest = false;
+                    Animator.SetBool(RestHash, false);
                 }
             }
         }
