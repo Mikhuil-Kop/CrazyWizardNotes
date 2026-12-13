@@ -5,7 +5,6 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
     public sealed class RestChoiceTask : ICreatureChoiceTask
     {
         private RestChoiceParams Params { get; }
-        private bool IsSaid { get; set; }
 
         public RestChoiceTask(RestChoiceParams param)
         {
@@ -17,10 +16,12 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
         public void OnTaskStart()
         {
             Params.Creature.CanRest.StartRest(Params.RestTime);
+            UnityEngine.Debug.Log($"!!!Rest started for {Params.RestTime} seconds");
         }
         
         public void OnTaskEnd()
         {
+            UnityEngine.Debug.Log($"!!!Rest ended for {Params.RestTime} seconds");
             Params.Creature.CanRest.EndRest();
         }
 

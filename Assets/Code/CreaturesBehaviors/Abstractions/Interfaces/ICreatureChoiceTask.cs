@@ -5,7 +5,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Abstractions
     /// <summary>
     /// Интерфейс, определяющий задачу, которую существо должно выполнять в данный момент.
     /// </summary>
-    public interface ICreatureChoiceTask : IDisposable
+    public interface ICreatureChoiceTask
     {
         public bool IsCompleted { get; }
         public void OnTaskStart();

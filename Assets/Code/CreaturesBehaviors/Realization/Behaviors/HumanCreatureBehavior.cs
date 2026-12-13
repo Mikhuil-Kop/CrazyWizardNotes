@@ -115,7 +115,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
             {
                 Food = 1f - FoodContentment,
                 Water = 1f - WaterContentment,
-                Rest = 1f - RestContentment,
+                Rest =  1f - RestContentment,
                 Communication = 1f - SocialContentment,
                 Calmness = Anger,
                 Cheerfulness = Sadness,

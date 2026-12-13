@@ -8,11 +8,12 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
     /// <summary>
     /// Базовый класс поведения существа, работающий по принципу Метода Анализа Иерархий.
     /// </summary>
+    /// <remarks>На данный момент я не уверен, что деление HumanBehavior на подклассы является оптимальным решением.</remarks>
     public abstract class CreatureBehaviorBase : ICreatureBehavior, IDisposable
     {
         private List<ICreatureChoiceProvider> ChoicesProviders { get; set; }
 
-        public ICreatureChoiceTask GetNewTask()
+        public ICreatureChoiceInfo GetNewTask(GetNewTaskParams param)
         {
             OnNewChoice();
 
@@ -20,6 +21,11 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
             var maxValue = float.MinValue;
             ICreatureChoiceInfo maxChoice = null;
+
+            if (param.PreviousChoice != null)
+            {
+                maxValue = ValueToFloat(param.PreviousChoice.GetChoiceValue()) * 1.2f; // 1.2f - статус кво. Существа предпочитают не менять текущую задачу.
+            }
 
             foreach (var choice in ChoicesProviders.SelectMany(x => x.GetChoices()))
             {
@@ -32,7 +38,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
                 }
             }
 
-            return maxChoice?.GetChoiceTask();
+            return maxChoice;
         }
 
         protected abstract void OnNewChoice();

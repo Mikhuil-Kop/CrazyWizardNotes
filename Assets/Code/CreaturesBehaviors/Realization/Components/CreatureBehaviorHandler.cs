@@ -8,7 +8,8 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
     {
         private IAsyncJobService AsyncJobService { get; }
         private ICreatureBehavior CreatureBehavior { get; set; }
-        private ICreatureChoiceTask CurrentTask { get; set; }
+        private ICreatureChoiceInfo CurrentChoiceInfo { get; set; }
+        private ICreatureChoiceTask CurrentChoiceTask { get; set; }
         private IRegistredJob Job { get; set; }
 
         public CreatureBehaviorHandler(IAsyncJobService asyncJobService, ICreatureBehavior creatureBehavior)
@@ -32,28 +33,31 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
         public void OnRareUpdate()
         {
-            var newTask = CreatureBehavior.GetNewTask();
+            var newTask = CreatureBehavior.GetNewTask(new()
+            {
+                PreviousChoice = CurrentChoiceInfo,
+            });
 
             if (newTask != null)
             {
-                CurrentTask?.OnTaskEnd();
-                CurrentTask?.Dispose();
-                CurrentTask = newTask;
-                CurrentTask.OnTaskStart();
+                CurrentChoiceTask?.OnTaskEnd();
+                CurrentChoiceInfo = newTask;
+                CurrentChoiceTask = newTask.GetChoiceTask();
+                CurrentChoiceTask.OnTaskStart();
             }
         }
 
         public virtual void OnUpdate(float deltaTime)
         {
             CheckCompleted();
-            CurrentTask?.OnTaskUpdate(deltaTime);
+            CurrentChoiceTask?.OnTaskUpdate(deltaTime);
             CheckCompleted();
         }
 
         public virtual void OnFixedUpdate(float deltaTime)
         {
             CheckCompleted();
-            CurrentTask?.OnTaskFixedUpdate(deltaTime);
+            CurrentChoiceTask?.OnTaskFixedUpdate(deltaTime);
             CheckCompleted();
         }
 
@@ -65,16 +69,16 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
         public virtual void Dispose()
         {
             Job?.Dispose();
-            CurrentTask?.Dispose();
+            CurrentChoiceTask?.OnTaskEnd();
         }
 
         private void CheckCompleted()
         {
-            if (CurrentTask != null && CurrentTask.IsCompleted)
+            if (CurrentChoiceTask != null && CurrentChoiceTask.IsCompleted)
             {
-                CurrentTask.OnTaskEnd();
-                CurrentTask.Dispose();
-                CurrentTask = null;
+                CurrentChoiceTask.OnTaskEnd();
+                CurrentChoiceTask = null;
+                CurrentChoiceInfo = null;
             }
         }
     }

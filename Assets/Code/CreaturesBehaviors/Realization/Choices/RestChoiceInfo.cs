@@ -20,7 +20,7 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
         {
             return new ChoiceNeeds
             {
-                SelfishnessMult = 0f,
+                SelfishnessMult = 1f,
                 CollectivityMult = 0f,
                 ProbabilityMult = 1f,
                 TimeDelayMod = Params.RestTime + 1f,
