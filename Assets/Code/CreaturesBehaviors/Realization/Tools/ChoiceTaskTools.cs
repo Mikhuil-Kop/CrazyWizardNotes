@@ -34,5 +34,17 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Realization
 
             return true;
         }
+
+        internal static bool TryTalk(ICanTalk talk, IActor target, TalkSentence sentence)
+        {
+            if (talk == null || sentence == null)
+            {
+                return false;
+            }
+
+            talk.StartTalk(target, sentence);
+
+            return true;
+        }
     }
 }

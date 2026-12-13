@@ -7,12 +7,14 @@ namespace CrazyWizardNotes.Main.Wrappers
     public class CreatureWrapper : TypedWrapperBase
     {
         public Elements.Realization.MaterialConfigScriptable MaterialConfigScript;
+        public CreaturesBehaviors.Realization.HumanBehaviorConfig HumanBehaviorConfig;
 
         protected override IEnumerable<object> GetObjects()
         {
-            return new[]
+            return new object[]
             {
-                MaterialConfigScript.Value
+                MaterialConfigScript.Value,
+                HumanBehaviorConfig,
             };
         }
 
@@ -20,11 +22,13 @@ namespace CrazyWizardNotes.Main.Wrappers
         {
             return new[]
             {
+                typeof(UNet.Sound.Realization.SoundSource),
+                typeof(UNet.Sound.Realization.SoundReceiver),
                 typeof(UNet.Core.Realization.Destroyable),
                 typeof(UNet.Physics.Realization.PhysicalObject),
                 typeof(Creatures.Realization.Creature),
                 typeof(CreaturesBehaviors.Realization.CreatureBehaviorHandler),
-                typeof(CreaturesBehaviors.Realization.TribemanCreatureBehavior),
+                typeof(CreaturesBehaviors.Realization.HumanCreatureBehavior),
             }
             .Concat(Elements.Realization.ElementsWrapping.GetComponentsForPhysicalObject())
             .Concat(Elements.Realization.ElementsWrapping.GetWorkersForPhysicalObject());

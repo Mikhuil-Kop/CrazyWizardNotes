@@ -22,6 +22,7 @@ namespace UNet.Core.Realization
 
         public IUServiceProvider ServiceProvider { get; private set; } // TODO: закрыть
         public List<object> Components { get; private set; } = new(); // TODO: закрыть
+        private CustomUpdateRunner CustomUpdateRunner { get; set; }
         internal Queue<Action<IActorCreateContext>> ActorCreateActions { get; } = new Queue<Action<IActorCreateContext>>(); // TODO: закрыть
         internal Queue<Action<IActorCreatedContext>> ActorCreatedActions { get; } = new Queue<Action<IActorCreatedContext>>(); // TODO: закрыть
         internal Queue<Action<IActorDestroyedContext>> ActorDestroyedActions { get; } = new Queue<Action<IActorDestroyedContext>>(); // TODO: закрыть
@@ -113,6 +114,8 @@ namespace UNet.Core.Realization
                 .Distinct()
                 .ToList();
 
+            CustomUpdateRunner = new CustomUpdateRunner(Components.As<IHandlesCustomUpdate>());
+
             scene.InitializeActorCreated(this, serviceProvider);
         }
 
@@ -159,6 +162,8 @@ namespace UNet.Core.Realization
             {
                 component.OnUpdate(Time.deltaTime);
             }
+
+            CustomUpdateRunner.Update(Time.deltaTime);
         }
 
         private void LateUpdate()

@@ -2,8 +2,8 @@
 {
     public struct ChoiceValue
     {
-        public NeedsValue[] NeedsValues { get; set; }
+        public ChoiceNeeds[] NeedsValues { get; set; }
 
-        public static implicit operator ChoiceValue(NeedsValue d) => new() { NeedsValues = new[] { d } };
+        public static implicit operator ChoiceValue(ChoiceNeeds d) => new() { NeedsValues = new[] { d } };
     }
 }

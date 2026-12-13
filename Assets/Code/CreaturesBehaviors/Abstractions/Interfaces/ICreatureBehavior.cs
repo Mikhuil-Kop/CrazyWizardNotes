@@ -5,6 +5,6 @@ namespace CrazyWizardNotes.CreaturesBehaviors.Abstractions
     /// </summary>
     public interface ICreatureBehavior
     {
-        public ICreatureChoiceTask GetNewTask();
+        public ICreatureChoiceInfo GetNewTask(GetNewTaskParams param);
     }
 }

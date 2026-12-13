@@ -62,7 +62,7 @@ namespace UNet.Physics.Realization
             return new SpacePoint()
             {
                 ParentSpace = ParentSpace,
-                Position = Transform.position,
+                Position = (Vector2D)Transform.position,
             };
         }
 
@@ -74,8 +74,8 @@ namespace UNet.Physics.Realization
             {
                 ParentSpace = ParentSpace,
 
-                Position = Transform.position,
-                Size = Transform.localScale,
+                Position = (Vector2D)Transform.position,
+                Size = (Vector2D)Transform.localScale,
                 Rotation = Transform.eulerAngles.z
             };
         }

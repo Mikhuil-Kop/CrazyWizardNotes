@@ -70,7 +70,7 @@ namespace CrazyWizardNotes.Main.Wrappers
                 typeof(UNet.Core.Realization.CameraService),
                 typeof(UNet.Core.Realization.DebugGizmosService),
                 typeof(UNet.Core.Realization.EventsService),
-                typeof(UNet.Core.Realization.DebugLogger),
+                typeof(UNet.Core.Realization.StaticDebugLogger),
                 typeof(UNet.Core.Realization.ResourcesService),
                 typeof(UNet.Core.Realization.ActorsSpawnService),
                 typeof(UNet.Core.Realization.SceneLoadService),
@@ -105,6 +105,7 @@ namespace CrazyWizardNotes.Main.Wrappers
                 typeof(UI.Realization.ActionBarService),
 
                 typeof(Creatures.Realization.NavigationService),
+                typeof(Creatures.Realization.CreatureLanguageService),
                 //typeof(Creatures.Realization.FoodTestSpawner),
                 //typeof(Nature.Realization.SimpleTerrainService)
             };

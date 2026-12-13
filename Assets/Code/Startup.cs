@@ -11,7 +11,7 @@ namespace Assets.Code
 
             context.SceneBuilder.RunPerScene(x =>
             {
-                x.ServiceProvider.Add<DebugLogger>();
+                x.ServiceProvider.Add<StaticDebugLogger>();
             });
 
             context.ActorBuilder.RunPerActorCreated(x =>
