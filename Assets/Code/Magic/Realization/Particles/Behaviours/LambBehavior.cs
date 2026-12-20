@@ -1,4 +1,4 @@
-using CrazyWizardNotes.LifeEnergy.Abstractions;
+using CrazyWizardNotes.Nature.Abstractions;
 using CrazyWizardNotes.Mind.Abstractions;
 using UNet.Core.Abstractions;
 using UNet.Physics.Abstractions;
@@ -22,7 +22,6 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
                 mind.MindIsEnabled = false;
             }
 
-            // Зависание: отключить физику движения или применить силу
             UnityEngine.Debug.Log("Lamb pinned: consciousness disabled");
         }
 
@@ -42,10 +41,8 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
             {
                 if (PinnedTarget.Is<IHasLifeEnergy>(out var energy) && energy.IsAlive)
                 {
-                    // Прилив энергии
                     energy.LifeEnergy = System.Math.Min(energy.MaxLifeEnergy, energy.LifeEnergy + 3f * context.DeltaTime);
 
-                    // Распределяет вокруг
                     var nearby = PhysicsService.GetActors(new PhysicsConditionParams
                     {
                         ShapeCenter = PinPosition,
