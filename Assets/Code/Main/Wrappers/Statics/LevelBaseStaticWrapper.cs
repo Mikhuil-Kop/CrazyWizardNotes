@@ -19,6 +19,7 @@ namespace CrazyWizardNotes.Main.Wrappers
         public UI.Realization.ActionsBarServiceConfig ActionBarServiceConfig;
         public Scenes.Realization.SceneLoadAnimatorConfig SceneLoadAnimatorConfig;
         public Elements.Realization.ElementalChunkServiceConfig ElementalChunksServiceConfig;
+        public Creatures.Realization.SpeechBubbleVisualizer SpeechBubbleViewPrefab;
 
         [Header("Эти данные используются, когда сцена была открыта через редактор, а не через SceneLoadService.")]
         public Scenes.Realization.SceneResource TestSceneResource;
@@ -38,6 +39,7 @@ namespace CrazyWizardNotes.Main.Wrappers
                 ActionBarServiceConfig,
                 SceneLoadAnimatorConfig,
                 ElementalChunksServiceConfig,
+                SpeechBubbleViewPrefab,
 
                 new UNet.Core.Realization.SceneLoadServiceConfig()
                 {
@@ -106,8 +108,10 @@ namespace CrazyWizardNotes.Main.Wrappers
 
                 typeof(Creatures.Realization.NavigationService),
                 typeof(Creatures.Realization.CreatureLanguageService),
+                typeof(Creatures.Realization.SpeechBubbleService),
                 //typeof(Creatures.Realization.FoodTestSpawner),
                 //typeof(Nature.Realization.SimpleTerrainService)
+
             };
         }
     }

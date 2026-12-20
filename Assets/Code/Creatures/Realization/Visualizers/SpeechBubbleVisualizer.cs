@@ -2,9 +2,10 @@ using System;
 using TMPro;
 using UnityEngine;
 
-namespace CrazyWizardNotes.Sound.Realization
+namespace CrazyWizardNotes.Creatures.Realization
 {
-    public class SpeechBubbleView : MonoBehaviour
+    // ИИ
+    public class SpeechBubbleVisualizer : MonoBehaviour
     {
         [SerializeField] private TMP_Text text;
         [SerializeField] private float defaultDuration = 2f;

@@ -75,9 +75,15 @@ MonoBehaviour:
   SceneLoadAnimatorConfig:
     Animator: {fileID: 0}
     Slider: {fileID: 0}
+  ElementalChunksServiceConfig:
+    DebugSprite: {fileID: 0}
+    UseDebugSprite: 0
+  SpeechBubbleViewPrefab: {fileID: 257727896057266812, guid: 6354ef9b840f42942a93e40666d6b353, type: 3}
   TestSceneResource: {fileID: 0}
   TestRuntimeData:
-    I: 0
+    KeepField: 0
+    UseRules: 0
+    LastSceneIsCompleted: 0
 --- !u!114 &2495972476616247712
 MonoBehaviour:
   m_ObjectHideFlags: 0
