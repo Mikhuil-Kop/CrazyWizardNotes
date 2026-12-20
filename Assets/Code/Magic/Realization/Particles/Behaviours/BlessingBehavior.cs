@@ -1,4 +1,4 @@
-using CrazyWizardNotes.LifeEnergy.Abstractions;
+using CrazyWizardNotes.Nature.Abstractions;
 using System.Linq;
 using UNet.Physics.Abstractions;
 
@@ -23,7 +23,6 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
 
         public override void OnBendEnd(ICustomParticleBehaviorContext context)
         {
-            // Хлопок и активация зоны
             ZoneActive = true;
             ZoneDuration = 10f;
             context.IsBendEnabled = false;

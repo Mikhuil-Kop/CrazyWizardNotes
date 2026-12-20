@@ -1,4 +1,4 @@
-using CrazyWizardNotes.LifeEnergy.Abstractions;
+using CrazyWizardNotes.Nature.Abstractions;
 using UNet.Core.Abstractions;
 using UNet.Physics.Abstractions;
 
@@ -22,7 +22,6 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
             }
             else
             {
-                // Не подходит, отменить
                 IsPinned = false;
             }
         }
@@ -50,7 +49,6 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
                     var energy = actor.Component1;
                     if (energy != null)
                     {
-                        // Отрицательная энергия
                         energy.LifeEnergy = System.Math.Max(0f, energy.LifeEnergy - 2f * context.DeltaTime);
                     }
                 }
