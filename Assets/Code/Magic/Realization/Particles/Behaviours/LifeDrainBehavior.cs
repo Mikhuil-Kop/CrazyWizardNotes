@@ -1,4 +1,4 @@
-using CrazyWizardNotes.LifeEnergy.Abstractions;
+using CrazyWizardNotes.Nature.Abstractions;
 using System.Linq;
 using UNet.Physics.Abstractions;
 
@@ -24,7 +24,6 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
         {
             if (context.State.IsBending)
             {
-                // Поглощаем энергию рядом
                 var actors = PhysicsService.GetActors(new PhysicsConditionParams
                 {
                     ShapeCenter = HasSpacePoint.SpacePoint,
@@ -46,7 +45,6 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
             }
             else if (context.State.WasReleased && AccumulatedEnergy > 0)
             {
-                // При контакте или через время передать (упрощённо)
                 if (context.State.CurFreeTime > 0.5f)
                 {
                     TransferEnergy();
