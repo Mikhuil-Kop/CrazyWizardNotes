@@ -1,5 +1,5 @@
 using CrazyWizardNotes.Creatures.Abstractions;
-using CrazyWizardNotes.LifeEnergy.Abstractions;
+using CrazyWizardNotes.Nature.Abstractions;
 using UNet;
 using UNet.Core.Abstractions;
 using UNet.Physics.Abstractions;
@@ -29,7 +29,6 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
         {
             if (context.State.IsBending && context.State.BendingTargetPoint.HasValue)
             {
-                // Проверка свайпа сверху вниз
                 var current = HasSpacePoint.SpacePoint.Position;
                 var target = context.State.BendingTargetPoint.Value.Position;
 
@@ -53,7 +52,6 @@ namespace CrazyWizardNotes.Magic.Realization.Particles
                 ShapeType = PhysicsShapeType.Circle,
             });
 
-            // Найти целевой объект (существо)
             foreach (var actor in actors)
             {
                 if (actor.Is<ICreature>() || actor.Is<IHasLifeEnergy>())
