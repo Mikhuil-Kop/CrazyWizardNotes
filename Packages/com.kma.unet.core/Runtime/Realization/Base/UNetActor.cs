@@ -39,6 +39,12 @@ namespace UNet.Core.Realization
             return Components.Any(x => x is T);
         }
 
+        public bool Is<T>(out T t) where T : class
+        {
+            t = Components.FirstOrDefault(x => x is T) as T;
+            return t != null;
+        }
+
         public T As<T>() where T : class
         {
             return Components.FirstOrDefault(x => x is T) as T;
