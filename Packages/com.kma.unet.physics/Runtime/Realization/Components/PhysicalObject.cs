@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace UNet.Physics.Realization
 {
-    public class PhysicalObject : IPhysical, IHasSpaceObject, ITouches, IMovable, IPinable, IHasAdjustableMass, IHandlesStart, IHandlesUpdate, IHandlesFixedUpdate
+    public class PhysicalObject : IPhysical, IHasSpaceObject, ITouches, IMovable, IPinable, IHoldable, IHolder, IHasAdjustableMass, IHandlesStart, IHandlesUpdate, IHandlesFixedUpdate, IHandlesLateUpdate
     {
         #region Поля
 
@@ -17,6 +17,14 @@ namespace UNet.Physics.Realization
         private Rigidbody2D Rigidbody { get; }
         private Joint2D OptionalJoint { get; set; }
         private LinkedList<IActor> TouchingActors { get; set; }
+
+        // Hold
+        private IActor CurrentHolder { get; set; }
+        private IPhysical CurrentHolderPhysical { get; set; }
+        private IHasAdjustableMass CurrentHolderAdjustableMass { get; set; }
+        private LinkedList<HeldData> Held { get; set; }
+
+        // Pin
         private bool IsPined { get; set; }
         private float RemainingPinForce { get; set; }
         private const float PinFrictionDelta = 2000f;
@@ -29,6 +37,7 @@ namespace UNet.Physics.Realization
             Rigidbody = physicsBody2D;
 
             TouchingActors = new LinkedList<IActor>();
+            Held = new LinkedList<HeldData>();
         }
 
         #endregion
@@ -47,13 +56,49 @@ namespace UNet.Physics.Realization
 
         IEnumerable<IActor> ITouches.TouchingActors => TouchingActors;
 
+        IActor IHoldable.CurrentHolder => CurrentHolder;
+        [Obsolete("Костыльно. Лишние аллокации.")]
+        IReadOnlyCollection<IActor> IHolder.Held => Held.Select(x => x.Actor).ToArray();
+
         public event Action<OnTouchEventArgs> OnTouch;
         public event Action OnPin;
         public event Action OnUnpin;
+        public event OnHoldEventHandler OnHoldableHold;
+        public event OnReleaseEventHandler OnHoldableRelease;
+        public event OnHoldEventHandler OnHolderHold;
+        public event OnReleaseEventHandler OnHolderRelease;
 
-        public void ApplyForce(Vector2D force) => Rigidbody.AddForce(force, ForceMode2D.Force);
-        public void ApplyImpulse(Vector2D force) => Rigidbody.AddForce(force, ForceMode2D.Impulse);
-        public void Move(Vector2D delta) => Rigidbody.MovePosition(Transform.position + (Vector3)delta);
+        public void ApplyForce(Vector2D force)
+        {
+            if (CurrentHolderPhysical != null)
+            {
+                CurrentHolderPhysical.ApplyForce(force);
+                return;
+            }
+
+            Rigidbody.AddForce(force, ForceMode2D.Force);
+        }
+
+        public void ApplyImpulse(Vector2D force)
+        {
+            if (CurrentHolderPhysical != null)
+            {
+                CurrentHolderPhysical.ApplyImpulse(force);
+                return;
+            }
+
+            Rigidbody.AddForce(force, ForceMode2D.Impulse);
+        }
+
+        public void Move(Vector2D delta)
+        {
+            if (CurrentHolderPhysical != null)
+            {
+                return;
+            }
+
+            Rigidbody.MovePosition(Transform.position + (Vector3)delta);
+        }
 
         private SpacePoint GetSpacePoint()
         {
@@ -101,6 +146,8 @@ namespace UNet.Physics.Realization
             return null;
         }
 
+        /* --- Pin --- */
+
         public void Pin(float forceToUnpin)
         {
             if (IsPined)
@@ -129,6 +176,84 @@ namespace UNet.Physics.Realization
             Rigidbody.linearDamping -= PinFrictionDelta;
 
             OnUnpin?.Invoke();
+        }
+
+        /* --- Holder --- */
+
+        public bool HolderCanHold(IActor holdable)
+        {
+            return holdable.Is<IHasSpacePoint>();
+        }
+
+        public void HolderApplyHold(IApplyHoldContext context)
+        {
+            Held.AddLast(new HeldData()
+            {
+                Actor = context.Holdable.Actor,
+                Holdable = context.Holdable.Holdable,
+                HasSpacePoint = context.Holdable.Actor.As<IHasSpacePoint>(),
+                HoldDeltaPosition = Vector2D.Up + new Vector2D(UnityEngine.Random.value - 0.5f, UnityEngine.Random.value - 0.5f)
+            });
+
+            OnHolderHold?.Invoke(new()
+            {
+
+            });
+        }
+
+        public void HolderApplyRelease(IApplyReleaseContext context)
+        {
+            Held.RemoveAll(x => x.Actor == context.Holdable.Actor);
+
+            OnHolderRelease?.Invoke(new()
+            {
+                
+            });
+        }
+
+        /* --- Holdable --- */
+
+        public bool HoldableCanBeHeldBy(IActor holder)
+        {
+            return true;
+        }
+
+        public void HoldableApplyHold(IApplyHoldContext context)
+        {
+            CurrentHolder = context.Holder.Actor;
+            CurrentHolderPhysical = context.Holder.Actor.As<IPhysical>();
+            CurrentHolderAdjustableMass = context.Holder.Actor.As<IHasAdjustableMass>();
+
+            DisableSimulation();
+
+            OnHoldableHold?.Invoke(new()
+            {
+
+            });
+        }
+
+        public void HoldableApplyRelease(IApplyReleaseContext context)
+        {
+            CurrentHolder = null;
+            CurrentHolderPhysical = null;
+            CurrentHolderAdjustableMass = null;
+
+            EnableSimulation();
+
+            OnHoldableRelease?.Invoke(new()
+            {
+
+            });
+        }
+
+        private void EnableSimulation()
+        {
+            Rigidbody.simulated = true;
+        }
+
+        private void DisableSimulation()
+        {
+            Rigidbody.simulated = false;
         }
 
         #endregion
@@ -211,6 +336,15 @@ namespace UNet.Physics.Realization
         }
 
         [Obsolete("Постоянное выполнение. Нужно поправить.")]
+        public void OnLateUpdate(float deltaTime)
+        {
+            foreach (var h in Held)
+            {
+                h.HasSpacePoint.SpacePoint = SpacePoint + h.HoldDeltaPosition;
+            }
+        }
+
+        [Obsolete("Постоянное выполнение. Нужно поправить.")]
         public void OnUpdate(float deltaTime)
         {
             Transform.position = new Vector3(Transform.position.x, Transform.position.y, 0.5f * Transform.position.y);
@@ -258,6 +392,14 @@ namespace UNet.Physics.Realization
             {
                 return null;
             }
+        }
+
+        private class HeldData
+        {
+            public IActor Actor { get; set; }
+            public IHoldable Holdable { get; set; }
+            public IHasSpacePoint HasSpacePoint { get; set; }
+            public Vector2D HoldDeltaPosition { get; set; }
         }
 
         #endregion

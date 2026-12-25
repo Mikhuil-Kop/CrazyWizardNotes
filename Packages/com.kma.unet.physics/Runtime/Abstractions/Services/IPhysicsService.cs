@@ -15,6 +15,9 @@ namespace UNet.Physics.Abstractions
         Vector2D GetPosition(SpacePoint point, ISpaceContainer container);
         Vector2D GetDistance(SpacePoint point1, SpacePoint point2);
         void AddForce(PhysicsForceParams forceParams);
+
+        void Hold(IActor holder, IActor holdable);
+        bool TryHold(IActor holder, IActor holdable);
     }
 
     public static class PhysicsServiceExtensions

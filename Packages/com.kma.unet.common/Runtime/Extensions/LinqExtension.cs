@@ -18,6 +18,51 @@ public static class LinqExtension
         }
     }
 
+    public static void RemoveAll<T>(this LinkedList<T> list, Func<T, bool> func)
+    {
+        if (list == null) throw new ArgumentNullException(nameof(list));
+        if (func == null) throw new ArgumentNullException(nameof(func));
+
+        var node = list.First;
+        while (node != null)
+        {
+            var next = node.Next;
+            if (func(node.Value))
+                list.Remove(node);
+            node = next;
+        }
+    }
+
+    public static void RemoveFirst<T>(this LinkedList<T> list, Func<T, bool> func)
+    {
+        if (list == null) throw new ArgumentNullException(nameof(list));
+        if (func == null) throw new ArgumentNullException(nameof(func));
+
+        for (var node = list.First; node != null; node = node.Next)
+        {
+            if (func(node.Value))
+            {
+                list.Remove(node);
+                return;
+            }
+        }
+    }
+
+    public static void RemoveLast<T>(this LinkedList<T> list, Func<T, bool> func)
+    {
+        if (list == null) throw new ArgumentNullException(nameof(list));
+        if (func == null) throw new ArgumentNullException(nameof(func));
+
+        for (var node = list.Last; node != null; node = node.Previous)
+        {
+            if (func(node.Value))
+            {
+                list.Remove(node);
+                return;
+            }
+        }
+    }
+
     public static Vector2D Sum<T>(this IEnumerable<T> enumarable, Func<T, Vector2D> func)
     {
         if (enumarable == null) throw new ArgumentNullException(nameof(enumarable));

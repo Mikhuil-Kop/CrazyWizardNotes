@@ -18,7 +18,7 @@ namespace UNet.Core.Abstractions
         {
             if (actor == null) throw new ArgumentNullException(nameof(actor));
 
-            return actor.As<T>() ?? throw new Exception($"Actor is not of type ({typeof(T).Name}).");
+            return actor.As<T>() ?? throw new NoComponentInActorException(actor, typeof(T));
         }
 
         public static IEnumerable<T> ActorsAs<T>(this IEnumerable<IActor> actors) where T : class

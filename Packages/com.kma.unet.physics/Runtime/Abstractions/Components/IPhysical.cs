@@ -24,7 +24,7 @@ namespace UNet.Physics.Abstractions
         [Obsolete("Сгенерированно ИИ.")]
         public static void ApplyBreak(this IPhysical physical, float force, float deltaTime)
         {
-            if(force <= 0f || deltaTime <= 0f)
+            if (force <= 0f || deltaTime <= 0f)
             {
                 return;
             }

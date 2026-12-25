@@ -18,7 +18,7 @@ namespace UNet.Core.Abstractions
         public static void LogWarning(this ILogger logger, string message, params object[] args) => logger.LogWarning(null, message, args);
         public static void LogError(this ILogger logger, string message, params object[] args) => logger.LogError(null, message, args);
 
-        public static void LogWarning(this ILogger logger, Exception exception, params object[] args) => logger.LogWarning(exception, null, args);
-        public static void LogError(this ILogger logger, Exception exception, params object[] args) => logger.LogError(exception, null, args);
+        public static void LogWarning(this ILogger logger, Exception exception) => logger.LogWarning(exception, null, Array.Empty<object>());
+        public static void LogError(this ILogger logger, Exception exception) => logger.LogError(exception, null, Array.Empty<object>());
     }
 }
