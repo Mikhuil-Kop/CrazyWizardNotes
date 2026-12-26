@@ -14,6 +14,7 @@ namespace CrazyWizardNotes.Elements.Realization
         }
 
         public IReadonlyTags Tags => new Tags();
+        public bool Exists => true;
         public T As<T>() where T : class => this as T;
         public bool Is<T>() where T : class => this is T;
 

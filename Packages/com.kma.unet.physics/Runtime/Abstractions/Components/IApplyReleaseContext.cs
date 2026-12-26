@@ -10,13 +10,13 @@ namespace UNet.Physics.Abstractions
         public readonly struct HolderTuple
         {
             public IActor Actor { get; }
-            public IHolder Holder { get; }
+            public IAttachment Holder { get; }
         }
 
         public readonly struct HoldableTuple
         {
             public IActor Actor { get; }
-            public IHoldable Holdable { get; }
+            public IAttachmentOwner Holdable { get; }
         }
     }
 }

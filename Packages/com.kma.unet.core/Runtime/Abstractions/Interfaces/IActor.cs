@@ -8,6 +8,7 @@ namespace UNet.Core.Abstractions
     public interface IActor
     {
         IReadonlyTags Tags { get; }
+        bool Exists { get; }
         bool Is<T>() where T : class;
         T As<T>() where T : class;
     }

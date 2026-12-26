@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace UNet.Physics.Realization
 {
-    public class PhysicalObject : IPhysical, IHasSpaceObject, ITouches, IMovable, IPinable, IHoldable, IHolder, IHasAdjustableMass, IHandlesStart, IHandlesUpdate, IHandlesFixedUpdate, IHandlesLateUpdate
+    public class PhysicalObject : IPhysical, IHasSpaceObject, ITouches, IMovable, IPinable, ISimulated, IHasAdjustableMass, IHandlesStart, IHandlesUpdate, IHandlesFixedUpdate, IHandlesLateUpdate
     {
         #region Поля
 
@@ -17,14 +17,7 @@ namespace UNet.Physics.Realization
         private Rigidbody2D Rigidbody { get; }
         private Joint2D OptionalJoint { get; set; }
         private LinkedList<IActor> TouchingActors { get; set; }
-
-        // Hold
-        private IActor CurrentHolder { get; set; }
-        private IPhysical CurrentHolderPhysical { get; set; }
-        private IHasAdjustableMass CurrentHolderAdjustableMass { get; set; }
-        private LinkedList<HeldData> Held { get; set; }
-
-        // Pin
+        private bool Simulated { get; set; }
         private bool IsPined { get; set; }
         private float RemainingPinForce { get; set; }
         private const float PinFrictionDelta = 2000f;
@@ -37,7 +30,6 @@ namespace UNet.Physics.Realization
             Rigidbody = physicsBody2D;
 
             TouchingActors = new LinkedList<IActor>();
-            Held = new LinkedList<HeldData>();
         }
 
         #endregion
@@ -55,18 +47,11 @@ namespace UNet.Physics.Realization
         public SpacePoint SpacePoint { get => GetSpacePoint(); set => SetSpacePoint(value); }
 
         IEnumerable<IActor> ITouches.TouchingActors => TouchingActors;
-
-        IActor IHoldable.CurrentHolder => CurrentHolder;
-        [Obsolete("Костыльно. Лишние аллокации.")]
-        IReadOnlyCollection<IActor> IHolder.Held => Held.Select(x => x.Actor).ToArray();
+        bool ISimulated.Simulated { get => Simulated; set => SetSimulation(value); }
 
         public event Action<OnTouchEventArgs> OnTouch;
         public event Action OnPin;
         public event Action OnUnpin;
-        public event OnHoldEventHandler OnHoldableHold;
-        public event OnReleaseEventHandler OnHoldableRelease;
-        public event OnHoldEventHandler OnHolderHold;
-        public event OnReleaseEventHandler OnHolderRelease;
 
         public void ApplyForce(Vector2D force)
         {
@@ -146,8 +131,6 @@ namespace UNet.Physics.Realization
             return null;
         }
 
-        /* --- Pin --- */
-
         public void Pin(float forceToUnpin)
         {
             if (IsPined)
@@ -178,82 +161,15 @@ namespace UNet.Physics.Realization
             OnUnpin?.Invoke();
         }
 
-        /* --- Holder --- */
-
-        public bool HolderCanHold(IActor holdable)
+        public void SetSimulation(bool value)
         {
-            return holdable.Is<IHasSpacePoint>();
-        }
-
-        public void HolderApplyHold(IApplyHoldContext context)
-        {
-            Held.AddLast(new HeldData()
+            if (value == Simulated)
             {
-                Actor = context.Holdable.Actor,
-                Holdable = context.Holdable.Holdable,
-                HasSpacePoint = context.Holdable.Actor.As<IHasSpacePoint>(),
-                HoldDeltaPosition = Vector2D.Up + new Vector2D(UnityEngine.Random.value - 0.5f, UnityEngine.Random.value - 0.5f)
-            });
+                return;
+            }
 
-            OnHolderHold?.Invoke(new()
-            {
-
-            });
-        }
-
-        public void HolderApplyRelease(IApplyReleaseContext context)
-        {
-            Held.RemoveAll(x => x.Actor == context.Holdable.Actor);
-
-            OnHolderRelease?.Invoke(new()
-            {
-                
-            });
-        }
-
-        /* --- Holdable --- */
-
-        public bool HoldableCanBeHeldBy(IActor holder)
-        {
-            return true;
-        }
-
-        public void HoldableApplyHold(IApplyHoldContext context)
-        {
-            CurrentHolder = context.Holder.Actor;
-            CurrentHolderPhysical = context.Holder.Actor.As<IPhysical>();
-            CurrentHolderAdjustableMass = context.Holder.Actor.As<IHasAdjustableMass>();
-
-            DisableSimulation();
-
-            OnHoldableHold?.Invoke(new()
-            {
-
-            });
-        }
-
-        public void HoldableApplyRelease(IApplyReleaseContext context)
-        {
-            CurrentHolder = null;
-            CurrentHolderPhysical = null;
-            CurrentHolderAdjustableMass = null;
-
-            EnableSimulation();
-
-            OnHoldableRelease?.Invoke(new()
-            {
-
-            });
-        }
-
-        private void EnableSimulation()
-        {
-            Rigidbody.simulated = true;
-        }
-
-        private void DisableSimulation()
-        {
-            Rigidbody.simulated = false;
+            Simulated = value;
+            Rigidbody.simulated = value;
         }
 
         #endregion
@@ -397,7 +313,7 @@ namespace UNet.Physics.Realization
         private class HeldData
         {
             public IActor Actor { get; set; }
-            public IHoldable Holdable { get; set; }
+            public IAttachmentOwner Holdable { get; set; }
             public IHasSpacePoint HasSpacePoint { get; set; }
             public Vector2D HoldDeltaPosition { get; set; }
         }
