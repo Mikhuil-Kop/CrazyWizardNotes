@@ -2,6 +2,7 @@ using System;
 using Mathf = UnityEngine.Mathf;
 using Vector2 = UnityEngine.Vector2;
 using Vector3 = UnityEngine.Vector3;
+using URandom = UnityEngine.Random;
 
 namespace UNet
 {
@@ -72,6 +73,7 @@ namespace UNet
 		public static Vector2D One => new(1, 1);
 		public static Vector2D PositiveInfinity => new(float.PositiveInfinity, float.PositiveInfinity);
 		public static Vector2D NegativeInfinity => new(float.NegativeInfinity, float.NegativeInfinity);
+        public static Vector2D Random => new(URandom.Range(-1f, 1f), URandom.Range(-1f, 1f));
 
         public static Vector2D operator +(Vector2D a) => new(a.X, a.Y);
         public static Vector2D operator -(Vector2D a) => new(-a.X, -a.Y);

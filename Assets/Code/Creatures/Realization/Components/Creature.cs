@@ -102,7 +102,7 @@ namespace CrazyWizardNotes.Creatures.Realization
             throw new NotImplementedException();
         }
 
-        public void Carry(ICarrieble carry)
+        public void StartCarry(IActor target)
         {
             throw new NotImplementedException();
         }

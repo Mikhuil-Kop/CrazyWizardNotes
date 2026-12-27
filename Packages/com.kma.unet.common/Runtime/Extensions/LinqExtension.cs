@@ -5,6 +5,26 @@ using UNet;
 
 public static class LinqExtension
 {
+    public static void RemoveAll<T>(this ICollection<T> dict, IEnumerable<T> values)
+    {
+        var toRemove = values.ToArray();
+
+        foreach (var r in toRemove)
+        {
+            dict.Remove(r);
+        }
+    }
+
+    public static void RemoveAll<T>(this ICollection<T> dict, Func<T, bool> predicate)
+    {
+        var toRemove = dict.Where(predicate).ToArray();
+
+        foreach (var r in toRemove)
+        {
+            dict.Remove(r);
+        }
+    }
+
     public static void DisposeAll<T>(this IEnumerable<T> enumarable)
     {
         if (enumarable == null) throw new ArgumentNullException(nameof(enumarable));

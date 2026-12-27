@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace UNet.Physics.Realization
 {
-    public class PhysicalObject : IPhysical, IHasSpaceObject, ITouches, IMovable, IPinable, ISimulated, IHasAdjustableMass, IHandlesStart, IHandlesUpdate, IHandlesFixedUpdate, IHandlesLateUpdate
+    public class PhysicalObject : IPhysical, IHasSpaceObject, ITouches, IMovable, IPinable, ISimulated, IHasPhysicsRedirection, IHasAdjustableMass, IHandlesStart, IHandlesUpdate, IHandlesFixedUpdate
     {
         #region Поля
 
@@ -17,6 +17,7 @@ namespace UNet.Physics.Realization
         private Rigidbody2D Rigidbody { get; }
         private Joint2D OptionalJoint { get; set; }
         private LinkedList<IActor> TouchingActors { get; set; }
+        private IPhysical PhysicsRedirectionTarget { get; set; }
         private bool Simulated { get; set; }
         private bool IsPined { get; set; }
         private float RemainingPinForce { get; set; }
@@ -48,6 +49,8 @@ namespace UNet.Physics.Realization
 
         IEnumerable<IActor> ITouches.TouchingActors => TouchingActors;
         bool ISimulated.Simulated { get => Simulated; set => SetSimulation(value); }
+        IPhysical IHasPhysicsRedirection.PhysicsRedirectionTarget { get => PhysicsRedirectionTarget; set => SetPhysicsRedirectionTarget(value); }
+
 
         public event Action<OnTouchEventArgs> OnTouch;
         public event Action OnPin;
@@ -55,9 +58,9 @@ namespace UNet.Physics.Realization
 
         public void ApplyForce(Vector2D force)
         {
-            if (CurrentHolderPhysical != null)
+            if (PhysicsRedirectionTarget != null)
             {
-                CurrentHolderPhysical.ApplyForce(force);
+                PhysicsRedirectionTarget.ApplyForce(force);
                 return;
             }
 
@@ -66,9 +69,9 @@ namespace UNet.Physics.Realization
 
         public void ApplyImpulse(Vector2D force)
         {
-            if (CurrentHolderPhysical != null)
+            if (PhysicsRedirectionTarget != null)
             {
-                CurrentHolderPhysical.ApplyImpulse(force);
+                PhysicsRedirectionTarget.ApplyImpulse(force);
                 return;
             }
 
@@ -77,7 +80,7 @@ namespace UNet.Physics.Realization
 
         public void Move(Vector2D delta)
         {
-            if (CurrentHolderPhysical != null)
+            if (PhysicsRedirectionTarget != null)
             {
                 return;
             }
@@ -161,7 +164,7 @@ namespace UNet.Physics.Realization
             OnUnpin?.Invoke();
         }
 
-        public void SetSimulation(bool value)
+        private void SetSimulation(bool value)
         {
             if (value == Simulated)
             {
@@ -170,6 +173,45 @@ namespace UNet.Physics.Realization
 
             Simulated = value;
             Rigidbody.simulated = value;
+        }
+
+        private void SetPhysicsRedirectionTarget(IPhysical physical)
+        {
+            if (physical == this)
+            {
+                throw new Exception($"{physical} attempts to set redirection on itself.");
+            }
+
+            if (physical == PhysicsRedirectionTarget)
+            {
+                return;
+            }
+
+            if (physical == null)
+            {
+                PhysicsRedirectionTarget = null;
+                return;
+            }
+
+            var final = physical;
+            var visited = new HashSet<IPhysical>();
+
+            while (final is IHasPhysicsRedirection redir && redir.PhysicsRedirectionTarget != null)
+            {
+                if (!visited.Add(final))
+                {
+                    throw new Exception("Cycle detected in physics redirection chain.");
+                }
+
+                final = redir.PhysicsRedirectionTarget;
+            }
+
+            if (final == this)
+            {
+                throw new Exception("Cycle detected in physics redirection chain.");
+            }
+
+            PhysicsRedirectionTarget = physical;
         }
 
         #endregion
@@ -252,15 +294,6 @@ namespace UNet.Physics.Realization
         }
 
         [Obsolete("Постоянное выполнение. Нужно поправить.")]
-        public void OnLateUpdate(float deltaTime)
-        {
-            foreach (var h in Held)
-            {
-                h.HasSpacePoint.SpacePoint = SpacePoint + h.HoldDeltaPosition;
-            }
-        }
-
-        [Obsolete("Постоянное выполнение. Нужно поправить.")]
         public void OnUpdate(float deltaTime)
         {
             Transform.position = new Vector3(Transform.position.x, Transform.position.y, 0.5f * Transform.position.y);
@@ -308,14 +341,6 @@ namespace UNet.Physics.Realization
             {
                 return null;
             }
-        }
-
-        private class HeldData
-        {
-            public IActor Actor { get; set; }
-            public IAttachmentOwner Holdable { get; set; }
-            public IHasSpacePoint HasSpacePoint { get; set; }
-            public Vector2D HoldDeltaPosition { get; set; }
         }
 
         #endregion

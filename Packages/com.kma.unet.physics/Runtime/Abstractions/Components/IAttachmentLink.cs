@@ -4,10 +4,11 @@ namespace UNet.Physics.Abstractions
 {
     public interface IAttachmentLink
     {
-        event AttachEventHandler Attached;
         event DetachEventHandler Detached;
 
-        IActor AttachmentOwner { get; }
+        IActor Owner { get; }
         IActor Attachment { get; }
+
+        void Detach();
     }
 }

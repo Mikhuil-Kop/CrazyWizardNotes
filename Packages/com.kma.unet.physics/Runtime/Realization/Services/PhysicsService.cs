@@ -207,18 +207,6 @@ namespace UNet.Physics.Realization
             }
         }
 
-        private class ApplyHoldContext : IApplyHoldContext
-        {
-            public IApplyHoldContext.HolderTuple Holder { get; set; }
-            public IApplyHoldContext.HoldableTuple Holdable { get; set; }
-        }
-
-        private class ApplyReleaseContext : IApplyReleaseContext
-        {
-            public IApplyReleaseContext.HolderTuple Holder { get; set; }
-            public IApplyReleaseContext.HoldableTuple Holdable { get; set; }
-        }
-
         #endregion Внутренние классы
     }
 }
