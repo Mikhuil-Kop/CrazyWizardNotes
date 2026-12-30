@@ -29,6 +29,7 @@ namespace UNet.Core.Realization
         private bool Initialized { get; set; }
 
         public IReadonlyTags Tags { get; set; }
+        public bool Exists { get; set; }
 
         #endregion
 
@@ -77,6 +78,7 @@ namespace UNet.Core.Realization
 
             Initialized = true;
             Tags = new Tags(tags);
+            Exists = true;
 
             var scene = UNetScene.Instance;
             var serviceProvider = scene.GetServiceProvider().BeginScope(ServiceScopeType.Actor);
@@ -121,6 +123,8 @@ namespace UNet.Core.Realization
 
         private void Deinitialize()
         {
+            Exists = false;
+
             var scene = UNetScene.Instance;
 
             if (ServiceProvider == null || scene == null)

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace UNet.Physics.Realization
 {
-    public class PhysicalObject : IPhysical, IHasSpaceObject, ITouches, IMovable, IPinable, IHasAdjustableMass, IHandlesStart, IHandlesUpdate, IHandlesFixedUpdate
+    public class PhysicalObject : IPhysical, IHasSpaceObject, ITouches, IMovable, IPinable, ISimulated, IHasPhysicsRedirection, IHasAdjustableMass, IHandlesStart, IHandlesUpdate, IHandlesFixedUpdate
     {
         #region Поля
 
@@ -17,6 +17,8 @@ namespace UNet.Physics.Realization
         private Rigidbody2D Rigidbody { get; }
         private Joint2D OptionalJoint { get; set; }
         private LinkedList<IActor> TouchingActors { get; set; }
+        private IPhysical PhysicsRedirectionTarget { get; set; }
+        private bool Simulated { get; set; }
         private bool IsPined { get; set; }
         private float RemainingPinForce { get; set; }
         private const float PinFrictionDelta = 2000f;
@@ -46,14 +48,45 @@ namespace UNet.Physics.Realization
         public SpacePoint SpacePoint { get => GetSpacePoint(); set => SetSpacePoint(value); }
 
         IEnumerable<IActor> ITouches.TouchingActors => TouchingActors;
+        bool ISimulated.Simulated { get => Simulated; set => SetSimulation(value); }
+        IPhysical IHasPhysicsRedirection.PhysicsRedirectionTarget { get => PhysicsRedirectionTarget; set => SetPhysicsRedirectionTarget(value); }
+
 
         public event Action<OnTouchEventArgs> OnTouch;
         public event Action OnPin;
         public event Action OnUnpin;
 
-        public void ApplyForce(Vector2D force) => Rigidbody.AddForce(force, ForceMode2D.Force);
-        public void ApplyImpulse(Vector2D force) => Rigidbody.AddForce(force, ForceMode2D.Impulse);
-        public void Move(Vector2D delta) => Rigidbody.MovePosition(Transform.position + (Vector3)delta);
+        public void ApplyForce(Vector2D force)
+        {
+            if (PhysicsRedirectionTarget != null)
+            {
+                PhysicsRedirectionTarget.ApplyForce(force);
+                return;
+            }
+
+            Rigidbody.AddForce(force, ForceMode2D.Force);
+        }
+
+        public void ApplyImpulse(Vector2D force)
+        {
+            if (PhysicsRedirectionTarget != null)
+            {
+                PhysicsRedirectionTarget.ApplyImpulse(force);
+                return;
+            }
+
+            Rigidbody.AddForce(force, ForceMode2D.Impulse);
+        }
+
+        public void Move(Vector2D delta)
+        {
+            if (PhysicsRedirectionTarget != null)
+            {
+                return;
+            }
+
+            Rigidbody.MovePosition(Transform.position + (Vector3)delta);
+        }
 
         private SpacePoint GetSpacePoint()
         {
@@ -129,6 +162,56 @@ namespace UNet.Physics.Realization
             Rigidbody.linearDamping -= PinFrictionDelta;
 
             OnUnpin?.Invoke();
+        }
+
+        private void SetSimulation(bool value)
+        {
+            if (value == Simulated)
+            {
+                return;
+            }
+
+            Simulated = value;
+            Rigidbody.simulated = value;
+        }
+
+        private void SetPhysicsRedirectionTarget(IPhysical physical)
+        {
+            if (physical == this)
+            {
+                throw new Exception($"{physical} attempts to set redirection on itself.");
+            }
+
+            if (physical == PhysicsRedirectionTarget)
+            {
+                return;
+            }
+
+            if (physical == null)
+            {
+                PhysicsRedirectionTarget = null;
+                return;
+            }
+
+            var final = physical;
+            var visited = new HashSet<IPhysical>();
+
+            while (final is IHasPhysicsRedirection redir && redir.PhysicsRedirectionTarget != null)
+            {
+                if (!visited.Add(final))
+                {
+                    throw new Exception("Cycle detected in physics redirection chain.");
+                }
+
+                final = redir.PhysicsRedirectionTarget;
+            }
+
+            if (final == this)
+            {
+                throw new Exception("Cycle detected in physics redirection chain.");
+            }
+
+            PhysicsRedirectionTarget = physical;
         }
 
         #endregion

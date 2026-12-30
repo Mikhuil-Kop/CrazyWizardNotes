@@ -17,16 +17,6 @@ namespace CrazyWizardNotes.Creatures.Abstractions
         public void WalkTo(SpacePoint spacePoint);
     }
 
-    public interface ICanCarry
-    {
-        public void Carry(ICarrieble carry);
-    }
-
-    public interface ICarrieble
-    {
-
-    }
-
     public interface ICanAttack
     {
         [Obsolete("Еще не готово.")]

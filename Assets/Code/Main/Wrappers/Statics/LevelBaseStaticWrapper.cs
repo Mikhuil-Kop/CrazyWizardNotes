@@ -80,6 +80,7 @@ namespace CrazyWizardNotes.Main.Wrappers
                 typeof(UNet.Inputs.Realization.CameraInputService),
 
                 typeof(UNet.Physics.Realization.PhysicsService),
+                typeof(UNet.Physics.Realization.PhysicsAttachService),
                 typeof(UNet.Physics.Realization.PhysicsActorSpawnService),
                 typeof(UNet.Physics.Realization.SpaceChunkActorsFactory),
 
